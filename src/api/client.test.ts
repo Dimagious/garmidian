@@ -47,6 +47,16 @@ describe("GarminClient", () => {
     expect((err as GarminError).kind).toBe("auth");
     expect((err as GarminError).message).not.toContain("SECRET");
   });
+  it("treats a 404 from the token service as a rejected key (expired key)", async () => {
+    const f = fake(() => ({ status: 404, text: "" }));
+    const err = await new GarminClient(f.http, "SECRET", Date.now, noSleep).verify().catch((e: unknown) => e);
+    expect(err).toMatchObject({ kind: "auth", status: 404 });
+    expect((err as GarminError).message).not.toContain("SECRET");
+  });
+  it("keeps a 404 on a data path as an http error", async () => {
+    const f = fake((r) => base(r) ?? { status: 404, text: "" });
+    await expect(new GarminClient(f.http, "k", Date.now, noSleep).getJson("/x")).rejects.toMatchObject({ kind: "http", status: 404 });
+  });
   it("refreshes the token once on 401, then gives up", async () => {
     let n = 0;
     const f = fake((r) => base(r) ?? (n++ === 0 ? { status: 401, text: "" } : ok({ a: 1 })));

@@ -10,10 +10,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- An expired key made Garmin's token service answer HTTP 404, which Garmy showed as a plain HTTP error: no "key rejected" notice, no Replace key button, and the day notes silently stopped updating. A 404 from the token service now counts as a rejected key. A 404 on a data path is unchanged.
 - In Japanese the name of the current step in the wizard's step row broke between its letters on a phone-width screen. Step names now stay on one line.
 
 ### Added
 
+- The key row in settings warns when the last successful sync is more than two days old and automatic sync is on, so a silent stop is noticed.
 - `e2e/tour.spec.ts` walks the wizard in Obsidian's mobile interface at 390 px in German, French, Russian, Spanish, Portuguese and Japanese and checks for sideways scroll and touch targets under 44 px (`TOUR=1`).
 
 ### Changed

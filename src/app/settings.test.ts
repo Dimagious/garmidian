@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Notice, Plugin, Setting } from "obsidian-test-mocks/obsidian";
 import type { SettingDefinitionItem } from "obsidian";
+import { addDays, localDate } from "../core/dates";
 import { LANGS, SYNC_UI, UI } from "../i18n";
 import { makeHarness, type Harness } from "../test/mock-app";
 import { GarmySettingTab } from "./settings";
@@ -103,6 +104,26 @@ describe("GarmySettingTab", () => {
       expect(buttons(s).map((b) => b.textContent)).toEqual([sync.setReplaceKey, ui.setForget]);
       buttons(s)[0]?.click();
       expect(open).toHaveBeenCalledOnce();
+    });
+
+    it("warns when the last successful sync is older than two days", () => {
+      const day = (back: number): string => addDays(localDate(Date.now()), -back);
+      h.plugin.settings.syncHours = 6;
+      h.plugin.settings.lastSync = day(9);
+      expect(draw(h, keyRow()).descEl.querySelector(".is-stale")).toBeNull(); // no key
+      h.app.secretStorage.setSecret(KEY_ID, "k");
+      h.plugin.settings.syncHours = 0;
+      expect(draw(h, keyRow()).descEl.querySelector(".is-stale")).toBeNull(); // auto sync off
+      h.plugin.settings.syncHours = 6;
+      h.plugin.settings.lastSync = day(2);
+      expect(draw(h, keyRow()).descEl.querySelector(".is-stale")).toBeNull();
+      h.plugin.settings.lastSync = day(3);
+      expect(draw(h, keyRow()).descEl.querySelector(".is-stale")?.textContent).toBe(sync.setStale(3));
+      h.plugin.settings.lastSync = "";
+      expect(draw(h, keyRow()).descEl.querySelector(".is-stale")).toBeNull();
+      h.plugin.settings.lastSync = day(5);
+      h.plugin.settings.keyProblem = day(1);
+      expect(draw(h, keyRow()).descEl.querySelector(".is-stale")).toBeNull();
     });
 
     it("ignores a stale problem when there is no key any more", () => {

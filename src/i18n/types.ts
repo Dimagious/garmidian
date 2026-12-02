@@ -43,7 +43,7 @@ export interface SyncUi {
   setSyncName: string; setSyncDesc: string; syncOff: string; sync6: string; sync12: string; sync24: string;
   setUnitsName: string; setUnitsDesc: string; unitsMetric: string; unitsImperial: string; noticeUnitsChanged: string;
   setSyncNowName: string; setSyncNowDesc: string; setSyncNow: string; setLastSyncAt: string;
-  setKeyRejected: (date: string) => string; setReplaceKey: string;
+  setKeyRejected: (date: string) => string; setStale: (days: number) => string; setReplaceKey: string;
   noticeSynced: (days: number) => string; noticeNoKey: string; noticeOffline: string; noticeRate: string; noticeFailed: string;
   noticeKeyRejected: string; noticeReplaceKey: string;
   useNotesTitle: string; useNotesHint: string; findNotes: string; notesNone: string; notesFound: string; notesFolder: (folder: string, n: number) => string;

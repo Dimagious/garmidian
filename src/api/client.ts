@@ -71,7 +71,8 @@ export class GarminClient {
   async getToken(force = false): Promise<string> {
     if (!force && this.token && this.now() - this.tokenAt < 23 * 3600e3) return this.token;
     const res = await this.send({ url: TOKEN_URL, method: "POST", headers: { Authorization: `ApiKey ${this.apiKey}` } });
-    if (res.status === 401 || res.status === 403) throw new GarminError("auth", "Garmin rejected the key. It may be wrong or expired.", res.status);
+    // An expired key makes the token service answer 404 (seen 2026-12-02), so here 404 means a dead key; on a data path it still means a closed endpoint.
+    if (res.status === 401 || res.status === 403 || res.status === 404) throw new GarminError("auth", "Garmin rejected the key. It may be wrong or expired.", res.status);
     if (res.status === 429) throw new GarminError("rate", "Garmin is rate limiting requests.", res.status);
     if (res.status !== 200) throw new GarminError("http", `Token service answered HTTP ${res.status}`, res.status);
     const raw = res.text.trim();
