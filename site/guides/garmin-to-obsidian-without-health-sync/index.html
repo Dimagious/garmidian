@@ -79,7 +79,7 @@
             <tbody>
               <tr><td>A ready dashboard from your numbers</td><td data-h="Use" class="us"><span>Garmy. The wizard writes it, and a rebuild later regenerates it.</span></td></tr>
               <tr><td>Numbers already in your daily notes</td><td data-h="Use" class="us"><span>Keep them. Garmy can build the dashboard from those notes, no key and no loading.</span></td></tr>
-              <tr><td>Training Readiness or a VO2 max number</td><td data-h="Use" class="us"><span>Garmy cannot give you these: Garmin's Personal API has neither. Check what Health Sync writes.</span></td></tr>
+              <tr><td>Training Readiness</td><td data-h="Use" class="us"><span>Garmy cannot give you this: Garmin's Personal API does not have it. Check what Health Sync writes.</span></td></tr>
               <tr><td>A full daily distance</td><td data-h="Use" class="us"><span>Garmy writes no <code>distance_km</code>, because the range endpoints report walking distance only.</span></td></tr>
               <tr><td>Your own charts</td><td data-h="Use" class="us"><span>Either. Garmy's note is plain YAML you can edit, and the day notes are plain properties.</span></td></tr>
             </tbody>
@@ -115,7 +115,7 @@ run_min: 51
         <ul>
           <li>it holds at least five notes that count;</li>
           <li>each note has a date in its name: <code>2026-11-06</code>, or the format of your daily notes from Daily notes or Periodic Notes, such as <code>06.11.2026</code>. Formats with month or weekday names are not read;</li>
-          <li>each note carries at least two metrics Garmy knows: <code>steps</code>, <code>resting_hr</code>, <code>stress</code>, <code>body_battery</code>, <code>sleep_score</code>, <code>sleep_duration</code>, <code>hrv</code>, <code>vo2max_run</code>, <code>vo2max_bike</code>, <code>training_readiness</code>, <code>distance_km</code>, or the per sport fields <code>run_km</code>, <code>run_min</code>, <code>bike_km</code>, <code>bike_min</code>, <code>swim_km</code>, <code>swim_min</code>, <code>strength_min</code>.</li>
+          <li>each note carries at least two metrics Garmy knows: <code>steps</code>, <code>resting_hr</code>, <code>stress</code>, <code>body_battery</code>, <code>sleep_score</code>, <code>sleep_duration</code>, <code>hrv</code>, <code>spo2_avg</code>, <code>spo2_low</code>, <code>resp_avg</code>, <code>resp_low</code>, <code>vo2max_run</code>, <code>vo2max_bike</code>, <code>training_readiness</code>, <code>distance_km</code>, or the per sport fields <code>run_km</code>, <code>run_min</code>, <code>bike_km</code>, <code>bike_min</code>, <code>swim_km</code>, <code>swim_min</code>, <code>strength_min</code>.</li>
         </ul>
         <p class="muted" style="font-size:14.5px">The scan reads note properties from Obsidian's cache, opens no file and keeps nothing. It runs only when you click the button.</p>
         <h2 class="step" id="build" data-short="Choose, preview, create"><span class="n">3</span>Choose, preview, create</h2>
@@ -126,7 +126,7 @@ run_min: 51
 
         <h2 id="leaves-out" data-short="What Garmy leaves out">What Garmy leaves out</h2>
         <ul class="nope">
-          <li>Training Readiness and VO2 max, from Garmin's side.</li>
+          <li>Training Readiness, from Garmin's side.</li>
           <li><code>distance_km</code>, for the reason above.</li>
           <li>Coaching. It draws your numbers and does not interpret them.</li>
           <li>Phones: not tested yet.</li>

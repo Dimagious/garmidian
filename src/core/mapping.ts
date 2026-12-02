@@ -46,17 +46,41 @@ export function formatDuration(seconds: number): string {
   return `${Math.floor(total / 60)}h ${total % 60}min`;
 }
 
-/** /sleep-service/sleep/dailySleepSummariesByDate -> sleep_score, sleep_duration */
+// Plausible ranges for a night reading. Garmin sends 0 or a negative number for "not measured", and a sensor glitch can send worse.
+const SPO2_RANGE: readonly [number, number] = [50, 100]; // percent
+const RESP_RANGE: readonly [number, number] = [4, 60]; // breaths per minute
+
+/** One reading rounded to one decimal, or null when it is missing or outside the range. */
+function reading(v: Json, [lo, hi]: readonly [number, number]): number | null {
+  const n = num(v);
+  return n !== null && n >= lo && n <= hi ? Math.round(n * 10) / 10 : null;
+}
+
+/**
+ * /sleep-service/sleep/dailySleepSummariesByDate -> sleep_score, sleep_duration, and the night's blood oxygen and
+ * breathing (spo2_avg, spo2_low, resp_avg, resp_low). The highs are not kept: the highest SpO2 is nearly always 99 or 100
+ * and the highest respiration is a movement spike, so neither says anything a chart could show.
+ */
 export function mapSleep(json: Json, days: DayMap): void {
   for (const item of arr(json)) {
     const r = rec(item);
     const date = str(r?.calendarDate);
     if (!r || !date) continue;
+    const found: Record<string, number> = {};
     const score = num(rec(rec(r.sleepScores)?.overall)?.value);
     const secs = num(r.sleepTimeSeconds);
-    if (score === null && !secs) continue;
+    if (score !== null) found.sleep_score = score;
+    const night: [string, Json, readonly [number, number]][] = [
+      ["spo2_avg", r.averageSpO2Value, SPO2_RANGE], ["spo2_low", r.lowestSpO2Value, SPO2_RANGE],
+      ["resp_avg", r.averageRespirationValue, RESP_RANGE], ["resp_low", r.lowestRespirationValue, RESP_RANGE],
+    ];
+    for (const [field, raw, range] of night) {
+      const v = reading(raw, range);
+      if (v !== null) found[field] = v;
+    }
+    if (!secs && !Object.keys(found).length) continue;
     const out = slot(days, date);
-    if (score !== null) out.sleep_score = score;
+    Object.assign(out, found);
     if (secs) out.sleep_duration = formatDuration(secs);
   }
 }

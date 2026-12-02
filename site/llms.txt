@@ -9,7 +9,7 @@ plain markdown. Garmy needs the Dashy plugin to draw the blocks.
 
 The key stays in Obsidian's secure storage and requests go only to
 personal.connectapi.garmin.com. There is no telemetry. Garmy leaves out
-Training Readiness and VO2 max (Garmin's Personal API does not provide them)
+Training Readiness (Garmin's Personal API does not provide it)
 and does not write distance_km. It has not been tested on a phone yet.
 Garmy is not affiliated with Garmin. Data source: Garmin.
 

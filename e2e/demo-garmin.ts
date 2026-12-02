@@ -16,7 +16,7 @@ export function installDemoGarmin(obsidian: ObsidianHelpers, days: number, delay
         const pad = (x: number): string => String(x).padStart(2, "0");
         const total = n;
 
-        interface Day { date: string; steps: number; rhr: number; stress: number; sleepSecs: number; sleepScore: number; hrv: number; battery: number; vo2: number }
+        interface Day { date: string; steps: number; rhr: number; stress: number; sleepSecs: number; sleepScore: number; hrv: number; battery: number; vo2: number; spo2: number; spo2Low: number; resp: number; respLow: number }
         const dayRows: Day[] = [];
         const acts: Array<{ activityType: { typeKey: string }; startTimeLocal: string; distance: number; duration: number }> = [];
         let prevHard = 0;
@@ -49,6 +49,10 @@ export function installDemoGarmin(obsidian: ObsidianHelpers, days: number, delay
                 hrv: Math.round(clamp(46 + progress * 14 + noise(5) - prevHard * 2.5, 30, 78)),
                 battery: Math.round(clamp(58 + sleepScore * 0.32 + noise(6), 48, 99)),
                 vo2: Math.round((49 + progress * 3 + noise(0.4)) * 10) / 10,
+                spo2: Math.round(clamp(95.5 + noise(0.9), 92, 99) * 10) / 10,
+                spo2Low: Math.round(clamp(88 + noise(2.5) + (sleepH - 7) * 1.2, 80, 94)),
+                resp: Math.round(clamp(14.2 + noise(0.7) + prevHard * 0.3, 12, 18) * 10) / 10,
+                respLow: Math.round(clamp(10.5 + noise(1), 8, 13)),
             });
             prevHard = hard;
         }
@@ -63,7 +67,7 @@ export function installDemoGarmin(obsidian: ObsidianHelpers, days: number, delay
             if (req.method === "POST") return Promise.resolve({ status: 200, text: "demo.jwt" });
             const u = req.url;
             if (u.includes("dailysummaries")) return json({ data: within(u).map((d) => ({ calendarDate: d.date, movement: { steps: { value: d.steps, distanceInMeters: d.steps * 0.75 } }, heartRate: { restingValue: d.rhr }, stress: { avgLevel: d.stress }, bodyBattery: { maxValue: d.battery, minValue: 22 } })) });
-            if (u.includes("dailySleepSummariesByDate")) return json(within(u).map((d) => ({ calendarDate: d.date, sleepTimeSeconds: d.sleepSecs, sleepScores: { overall: { value: d.sleepScore } } })));
+            if (u.includes("dailySleepSummariesByDate")) return json(within(u).map((d) => ({ calendarDate: d.date, sleepTimeSeconds: d.sleepSecs, sleepScores: { overall: { value: d.sleepScore } }, averageSpO2Value: d.spo2, lowestSpO2Value: d.spo2Low, averageRespirationValue: d.resp, lowestRespirationValue: d.respLow })));
             if (u.includes("hrv/daily")) return json({ hrvSummaries: within(u).map((d) => ({ calendarDate: d.date, lastNightAvg: d.hrv })) });
             if (u.includes("maxmet/daily")) {
                 // like the real endpoint: an entry only on the days Garmin recomputed it, which are days with a run or a ride

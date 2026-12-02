@@ -29,7 +29,7 @@ export const ja: Locale = {
   setFolders: "フォルダ", setDataName: "デイリーノート", setDataDesc: "Garminの数値をプロパティに持つ、1日1ノート。", setNotesName: "ダッシュボード", setNotesDesc: "ウィザードがダッシュボードのノートを作成する場所。", setWizard: "ウィザード", setWizardName: "ダッシュボードを作成", setWizardDesc: "キー、読み込み、選択、プレビューの4ステップ。", setOpen: "開く",
   tplExistsTitle: "ノートが既にあります", tplExists: "同じ名前のノートが既にフォルダにあり、週間・月間レビューはその名前を保つ必要があります。そのノートを開いて「現在のノートに挿入」を使ってください。",
   tplTitle: "ダッシュボードの種類", tplHint: "1つ選んでください。グレーのカードは、まだないデータが必要です。",
-  tplDesc: { overview: "回復、活動、トレーニングを1つのダッシュボードに。", glance: "昨夜の4つの数値と、それぞれの2週間の推移。ホームページに収まる小ささです。", sleep: "スコアと時間、基準を超えた夜、長い夜の連続、年間マップ。", recovery: "HRV、安静時心拍数、Body Battery、ストレスを普段と比較。", steps: "1日の平均、10,000歩連続、今月、週ごとの平均、年間マップ。", sportDist: "週あたりの距離・時間・セッション、最長、月間目標、回復の状況。", sportTime: "週あたりの時間とセッション、連続日数、月間目標、睡眠とエネルギーの状況。", triathlon: "スイム、バイク、ランを並べて表示。バイク後にランの日と、競技別の年間マップ。", race: "スタートまでの日数、直近4週間と前の4週間の比較、体への負担。", week: "2026-W45 のような名前のノート用：その週を普段と比較。", month: "2026-11 のような名前のノート用：その月を日ごとに。", year: "合計、月ごとの比較、年間マップ。" },
+  tplDesc: { overview: "回復、活動、トレーニングを1つのダッシュボードに。", glance: "昨夜の4つの数値と、それぞれの2週間の推移。ホームページに収まる小ささです。", sleep: "スコアと時間、基準を超えた夜、長い夜の連続、年間マップ、夜間の血中酸素と呼吸数。", recovery: "HRV、安静時心拍数、Body Battery、ストレスを普段と比較。", steps: "1日の平均、10,000歩連続、今月、週ごとの平均、年間マップ。", sportDist: "週あたりの距離・時間・セッション、最長、月間目標、回復の状況。", sportTime: "週あたりの時間とセッション、連続日数、月間目標、睡眠とエネルギーの状況。", triathlon: "スイム、バイク、ランを並べて表示。バイク後にランの日と、競技別の年間マップ。", race: "スタートまでの日数、直近4週間と前の4週間の比較、体への負担。", week: "2026-W45 のような名前のノート用：その週を普段と比較。", month: "2026-11 のような名前のノート用：その月を日ごとに。", year: "合計、月ごとの比較、年間マップ。" },
   tplNeed: { data: "まずデータが必要です。", sleep: "睡眠データが必要です。", recovery: "HRV、安静時心拍数、Body Battery、ストレスのいずれかが必要です。", steps: "歩数が必要です。", tri: "スイム、バイク、ランのうち2つが必要です。", history: "2か月分の履歴が必要です。", race: "オプションでレースの日付かフォルダを追加してください。" },
 },
   sync: {
@@ -49,6 +49,7 @@ export const ja: Locale = {
   sleep_score: "睡眠スコア", sleep_duration: "睡眠時間", hrv: "HRV", resting_hr: "安静時心拍数",
   training_readiness: "トレーニングレディネス", body_battery: "Body Battery", stress: "ストレス", steps: "歩数", distance_km: "距離",
   vo2max_run: "VO2max（ラン）", vo2max_bike: "VO2max（バイク）",
+  spo2_avg: "SpO2（平均）", spo2_low: "SpO2（最低）", resp_avg: "呼吸数（平均）", resp_low: "呼吸数（最低）",
   run: "ラン", bike: "バイク", swim: "スイム", strength: "筋トレ",
   latestNight: "昨夜", latest: "最新の値", days: "日",
   now: "現在", weekVsUsual: "7日間と普段の比較", week: "7日間", trends: "トレンド",

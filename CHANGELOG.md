@@ -15,6 +15,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Night blood oxygen and respiration: the sleep summaries Garmy already reads carry them, so no new request. `spo2_avg` and `spo2_low` (percent) and `resp_avg` and `resp_low` (breaths per minute) are saved on the nights Garmin has a value, and the sleep dashboard gains a chart for each pair when the data has it. Automatic sync only covers recent days, so to fill in past nights load your history again in the wizard; older notes only gain the new fields.
 - VO2 max: running and cycling VO2 max are saved as `vo2max_run` and `vo2max_bike` on the days Garmin has a value (one request per year of history; where Garmin does not offer it, nothing changes and no warning shows). A line chart of it, drawn as weekly averages once there is a month of history, because Garmin recomputes it on only about a third of the days, is added to the recovery, run, bike and triathlon dashboards. Automatic sync only covers recent days, so to fill in your past VO2 max load your history again in the wizard; older notes only gain the new fields.
 - The key row in settings warns when the last successful sync is more than two days old and automatic sync is on, so a silent stop is noticed.
 - `e2e/tour.spec.ts` walks the wizard in Obsidian's mobile interface at 390 px in German, French, Russian, Spanish, Portuguese and Japanese and checks for sideways scroll and touch targets under 44 px (`TOUR=1`).

@@ -24,6 +24,30 @@ describe("mapping", () => {
     expect(days.get("2026-11-01")).toEqual({ sleep_score: 94, sleep_duration: "7h 43min" });
     expect(days.has("2026-11-02")).toBe(false);
   });
+  it("maps the night's blood oxygen and breathing", () => {
+    const days: DayMap = new Map();
+    mapSleep([
+      { calendarDate: "2026-11-01", sleepTimeSeconds: 27780, averageSpO2Value: 95.46, lowestSpO2Value: 88, averageRespirationValue: 14.24, lowestRespirationValue: 9 },
+      { calendarDate: "2026-11-02", averageSpO2Value: 96, lowestRespirationValue: 11 }, // no sleep time or score: the readings still count
+      { calendarDate: "2026-11-03", highestSpO2Value: 100, highestRespirationValue: 20 }, // highs are not kept
+    ], days);
+    expect(days.get("2026-11-01")).toEqual({ sleep_duration: "7h 43min", spo2_avg: 95.5, spo2_low: 88, resp_avg: 14.2, resp_low: 9 });
+    expect(days.get("2026-11-02")).toEqual({ spo2_avg: 96, resp_low: 11 });
+    expect(days.has("2026-11-03")).toBe(false);
+  });
+  it("drops night readings that are not a measurement", () => {
+    const days: DayMap = new Map();
+    mapSleep([
+      { calendarDate: "2026-11-01", sleepTimeSeconds: 27000, averageSpO2Value: 0, lowestSpO2Value: -1, averageRespirationValue: 0, lowestRespirationValue: 3 },
+      { calendarDate: "2026-11-02", sleepTimeSeconds: 27000, averageSpO2Value: 101, lowestSpO2Value: 49, averageRespirationValue: 61, lowestRespirationValue: "9" },
+      { calendarDate: "2026-11-03", sleepTimeSeconds: 27000, averageSpO2Value: 50, lowestSpO2Value: 100, averageRespirationValue: 4, lowestRespirationValue: 60 },
+      { calendarDate: "2026-11-04", sleepTimeSeconds: 27000, averageSpO2Value: null, lowestSpO2Value: Number.NaN },
+    ], days);
+    expect(days.get("2026-11-01")).toEqual({ sleep_duration: "7h 30min" });
+    expect(days.get("2026-11-02")).toEqual({ sleep_duration: "7h 30min" });
+    expect(days.get("2026-11-03")).toEqual({ sleep_duration: "7h 30min", spo2_avg: 50, spo2_low: 100, resp_avg: 4, resp_low: 60 });
+    expect(days.get("2026-11-04")).toEqual({ sleep_duration: "7h 30min" });
+  });
   it("maps hrv last night average", () => {
     const days: DayMap = new Map();
     mapHrv({ hrvSummaries: [{ calendarDate: "2026-11-01", lastNightAvg: 44 }, { calendarDate: "2026-11-02" }] }, days);

@@ -68,7 +68,7 @@ The third step of the wizard is a library. Cards the data cannot fill yet are gr
 |---|---|---|
 | Everything | Recovery, movement and training in one dashboard | any data |
 | Morning glance | Four numbers from last night with two weeks behind each, small enough for a home page | any data |
-| Sleep | Score and duration, nights above 80, a streak of 7 hour nights, a year map | sleep score or duration |
+| Sleep | Score and duration, nights above 80, a streak of 7 hour nights, a year map, night blood oxygen and respiration charts | sleep score or duration |
 | HRV and recovery | HRV, resting heart rate, Body Battery and stress against your usual | one of those |
 | Steps | Daily average, 10,000 step streaks, the month and a goal for it, weekly averages, a year map | steps |
 | Run, Bike, Swim, Strength | One sport: this week, this month, the longest, sessions, weekly volume, a goal, and the recovery signals that fit it | that sport |
@@ -94,7 +94,7 @@ If Garmin Health Sync or your own script writes metrics such as `steps` or `slee
 
 ## What it writes
 
-One note per day in `Garmy/data`, with these properties when Garmin has them: `steps`, `resting_hr`, `stress`, `sleep_score`, `sleep_duration`, `hrv`, `body_battery` (the day's highest value), `vo2max_run` and `vo2max_bike` (only on days Garmin recomputed them; load your history again in the wizard to fill in past days), and per sport `run_km`, `run_min`, `bike_km`, `bike_min`, `swim_km`, `swim_min`, `strength_min`. Folders are configurable.
+One note per day in `Garmy/data`, with these properties when Garmin has them: `steps`, `resting_hr`, `stress`, `sleep_score`, `sleep_duration`, `hrv`, `spo2_avg`, `spo2_low`, `resp_avg` and `resp_low` (blood oxygen in percent and respiration in breaths per minute during the night, average and lowest), `body_battery` (the day's highest value), `vo2max_run` and `vo2max_bike` (only on days Garmin recomputed them; load your history again in the wizard to fill in past days), and per sport `run_km`, `run_min`, `bike_km`, `bike_min`, `swim_km`, `swim_min`, `strength_min`. Folders are configurable.
 
 **Kilometers or miles.** Choose in the wizard (More options) or in settings. In miles mode the distances are `run_mi`, `bike_mi` and `swim_yd`, because a pool is measured in yards. A fresh install on an en-US machine starts in miles, everything else in kilometers. Switching converts the notes already on disk, asks Garmin for nothing, and keeps both sets of properties, so you can switch back. Run **Rebuild the dashboard in this note** to redraw a dashboard in the new unit.
 
@@ -102,7 +102,7 @@ A dashboard note sits between two comment markers (`%% garmy:start %%` and `%% g
 
 ## What it does not do
 
-- **No Training Readiness and no VO2 max number.** Garmin's Personal API does not provide them.
+- **No Training Readiness.** Garmin's Personal API does not provide it.
 - **No full daily distance.** The range endpoints report walking distance only, so Garmy does not write `distance_km` rather than show a wrong number.
 - **Not tested on a phone yet.** The plugin is not desktop-only and uses only Obsidian's own APIs, but nobody has run it on an iPhone or Android device, so treat mobile as unverified.
 - **Not a coach.** It draws your numbers. It does not interpret them.

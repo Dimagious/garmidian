@@ -47,6 +47,11 @@ export function sleep(c: Ctx): void {
   if (R !== null) {
     if (score) add("sleep.chart.score", fence("dashy-chart", ["source: " + src, "field: sleep_score", "agg: avg", `range: ${R}d`, "color: purple", "label: " + q(lbl("sleep_score")), "title: " + q(lbl("sleep_score"))]));
     if (dur) add("sleep.chart.duration", fence("dashy-chart", ["source: " + src, "field: sleep_duration", "type: bar", "agg: avg", `range: ${R}d`, "goal: 7h", "color: blue", "label: " + q(lbl("sleep_duration")), "title: " + q(lbl("sleep_duration"))]));
+    // blood oxygen and breathing in the night: average and lowest on one chart each, only when the watch records them
+    for (const [name, fields] of [["spo2", ["spo2_avg", "spo2_low"]], ["resp", ["resp_avg", "resp_low"]]] as const) {
+      const night = c.avail([...fields]);
+      if (night.length) add(`sleep.chart.${name}`, fence("dashy-chart", ["source: " + src, `range: ${R}d`, "agg: avg", "title: " + q(night.map(lbl).join(" / ")), series(night.map((f) => ({ field: f, label: lbl(f), color: c.colorOf(f) })))]));
+    }
   } else c.skip("sleep.charts", `span ${p.span} < 7`);
 
   if (p.span >= 30) {

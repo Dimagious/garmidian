@@ -37,7 +37,7 @@
         <div class="props" aria-label="Properties">
           <div class="props-title"><svg><use href="#i-list"/></svg>Properties</div>
           <div class="prop"><div class="k"><svg><use href="#i-tag"/></svg>blocks</div><div class="v"><span class="pill">stats</span><span class="pill">dashy-chart</span></div></div>
-          <div class="prop"><div class="k"><svg><use href="#i-text"/></svg>fields</div><div class="v"><code>sleep_score</code> <code>sleep_duration</code> <code>hrv</code> <code>resting_hr</code> <code>body_battery</code> <code>stress</code></div></div>
+          <div class="prop"><div class="k"><svg><use href="#i-text"/></svg>fields</div><div class="v"><code>sleep_score</code> <code>sleep_duration</code> <code>spo2_avg</code> <code>spo2_low</code> <code>resp_avg</code> <code>resp_low</code> <code>hrv</code> <code>resting_hr</code> <code>body_battery</code> <code>stress</code></div></div>
           <div class="prop"><div class="k"><svg><use href="#i-box"/></svg>needs Dashy</div><div class="v"><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span></div></div>
           <div class="prop"><div class="k"><svg><use href="#i-box"/></svg>needs a Garmin key</div><div class="v"><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span></div></div>
           <div class="prop"><div class="k"><svg><use href="#i-hash"/></svg>checked on</div><div class="v">Garmy {{version}}</div></div>
@@ -144,7 +144,7 @@ items:
         </ul>
 
         <h2 class="step" id="charts" data-short="Sleep and HRV over time"><span class="n">6</span>Sleep and HRV over time</h2>
-        <p>Two line charts follow: sleep score with Body Battery, and HRV with resting heart rate. They appear once you have 7 days of data.</p>
+        <p>Two line charts follow: sleep score with Body Battery, and HRV with resting heart rate. They appear once you have 7 days of data. If your watch records blood oxygen and respiration at night, the sleep dashboard also gets two charts of its own: SpO2 (average and lowest) and respiration (average and lowest).</p>
         <div class="codeblock" data-code>
           <div class="bar"><span>Garmin dashboard.md</span><button class="copy" type="button">Copy</button></div>
 <pre><code class="yaml-fenced">```dashy-chart
@@ -179,8 +179,8 @@ series:
 
         <h2 id="missing" data-short="If a card is missing">If a card is missing</h2>
         <ul>
-          <li><b>No sleep cards.</b> Garmy writes sleep properties for a night only when Garmin returns a score or a duration. No nights in the period, no cards.</li>
-          <li><b>No HRV.</b> Same rule: <code>hrv</code> comes from Garmin's last night average.</li>
+          <li><b>No sleep cards.</b> The sleep cards need a night with a score or a duration. A night with only blood oxygen or respiration readings still gets those properties, but no sleep cards. No such nights in the period, no cards.</li>
+          <li><b>No HRV.</b> Garmy writes <code>hrv</code> only when Garmin returns last night's average.</li>
           <li><b>No Training Readiness card.</b> Garmin's Personal API does not provide it.</li>
         </ul>
 
