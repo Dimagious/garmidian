@@ -479,3 +479,26 @@ pre.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
 .legal { color: var(--faint); }
 .explorer-foot .legal { margin-top: 8px; }
 @media (max-width: 900px) { .trio { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- more from the author: filled from plugins.json at build time ---------- */
+/* Each plugin carries its own fixed colours, --c-light and --c-dark, set inline on .more-item;
+   they follow the theme toggle (data-theme) and the system setting the way the accent does. */
+.more-item { --c: var(--c-light); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .more-item { --c: var(--c-dark); }
+}
+:root[data-theme="dark"] .more-item { --c: var(--c-dark); }
+.more-mark { width: 26px; height: 26px; flex: none; color: var(--c); }
+.sibling {
+  display: flex; align-items: center; gap: 10px; margin: 2px 0 0; padding: 8px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text); text-decoration: none;
+}
+.sibling:hover { border-color: var(--border-strong); background: var(--hover); color: var(--text); }
+.sibling b { display: block; font-size: 13.5px; font-weight: 600; }
+.sibling small { display: block; font-size: 12px; color: var(--faint); line-height: 1.35; }
+.sibling .go { margin-left: auto; width: 14px; height: 14px; color: var(--faint); flex: none; }
+.more-row { border-top: 1px solid var(--border); margin: 0 auto; padding: 18px 40px 80px; max-width: 1120px; width: 100%; }
+.more-row h2 { font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--faint); margin: 0 0 10px; text-transform: none; }
+.more-row ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.more-row .sibling { margin: 0; }
+@media (max-width: 900px) { .more-row { padding: 16px 16px 32px; } }

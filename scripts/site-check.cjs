@@ -28,6 +28,10 @@
  *     `srcset`, or a CSS `url(...)` pointing at an absolute `http(s)://` URL
  *     (an `<a href>` is a link, not a request, and stays exempt; fonts are
  *     self-hosted under `site/assets/fonts/` for exactly this reason)
+ *   - the "More from the author" blocks (sidebar and bottom row) are on the
+ *     page, one entry per plugin of the author's plugins.json other than
+ *     Garmy, with its name, URL, tagline and both theme colours, and Garmy
+ *     itself is not in them (`checkMoreBlocks`)
  * On the root page `site/index.html` only:
  *   - `sitemap.xml`, `robots.txt` and `llms.txt` exist next to it
  *   - `{{version}}` and `{{minAppVersion}}` placeholders are present, and no
@@ -42,6 +46,10 @@
  *   - JSON-LD blocks parse, and the text files (`llms.txt`, `robots.txt`,
  *     `sitemap.xml`) carry no em or en dash either
  *
+ * The plugins.json behind the blocks is read like `assemble-site.cjs` reads
+ * it (`scripts/plugins-block.cjs`): from https://dimagious.github.io/plugins.json,
+ * or from `PLUGINS_JSON=<path or url>`. A failed read fails the check.
+ *
  * The functions above `main()` take plain strings, sets and maps, not the
  * filesystem, so they run the same way from the CI step and from
  * `src/test/site-check.test.ts`, on fixtures without a repo on disk.
@@ -52,6 +60,8 @@ const fs = require("fs");
 const path = require("path");
 
 const SITE_URL = "https://dimagious.github.io/garmidian/";
+
+const { esc, renderBlocks, loadPlugins } = require("./plugins-block.cjs");
 
 // Pages refer to `img/<name>`; the deploy step fills that folder from these
 // repo folders, flat and under their own names (a name that exists in two of
@@ -145,8 +155,12 @@ function resolveRef(pagePath, ref) {
  * placeholder comes back unchanged. Throws, with the page named, on a
  * placeholder that is malformed, repeated or out of order, or on a shell
  * without exactly one content marker: a half-filled page must not deploy.
+ *
+ * `blocks` is `{sidebar, row}` from `renderBlocks` (plugins-block.cjs): the
+ * "More from the author" markup that replaces `{{more:sidebar}}` and
+ * `{{more:row}}`. A shell that asks for them without `blocks` throws.
  */
-function fillShell(html, shell, pagePath) {
+function fillShell(html, shell, pagePath, blocks) {
     if (!html.includes("<!--shell:")) return html;
     const tops = Array.from(html.matchAll(SHELL_TOP_RE));
     const bottoms = html.split(SHELL_BOTTOM).length - 1;
@@ -167,6 +181,9 @@ function fillShell(html, shell, pagePath) {
     if (parts.length !== 2) {
         throw new Error(`site/${SHELL_FILE}: expected one ${SHELL_CONTENT} marker, found ${parts.length - 1}`);
     }
+    if (/\{\{more:(?:sidebar|row)\}\}/.test(shell) && !blocks) {
+        throw new Error(`site/${SHELL_FILE}: has {{more:...}} placeholders, but no plugins were given to fill them`);
+    }
     const dir = pageDirOf(pagePath);
     const depth = dir.split("/").length - 1;
     const root = depth === 0 ? "./" : "../".repeat(depth);
@@ -178,6 +195,8 @@ function fillShell(html, shell, pagePath) {
             .replaceAll("{{root}}", root)
             .replaceAll("{{tab}}", tab)
             .replaceAll("{{folder}}", folderName)
+            .replaceAll("{{more:sidebar}}", () => blocks.sidebar)
+            .replaceAll("{{more:row}}", () => blocks.row)
             .replace(/\{\{active:([^}]*)\}\}/g, (_, folder) => (folder === dir ? "active" : ""));
     // Function replacers: a `$&` or `$1` in the shell is text, not a pattern.
     return html.replace(top[0], () => fill(parts[0])).replace(SHELL_BOTTOM, () => fill(parts[1]));
@@ -495,12 +514,47 @@ function findOrphanPages(pagePaths, sitemapXml, guidesIndexHtml) {
 }
 
 /**
+ * The "More from the author" blocks on a filled page, against `plugins` (the
+ * author's plugins.json without this plugin, from `parsePlugins`). Returns a
+ * list of problems, empty when fine. It does not only compare the page with
+ * `renderBlocks`: each plugin's name, URL, tagline and both colours are looked
+ * for on their own, there must be exactly one sidebar entry and one row entry
+ * per plugin, and this plugin's own site must not appear among them.
+ */
+function checkMoreBlocks(html, plugins, selfUrl = SITE_URL) {
+    const problems = [];
+    const sidebar = html.match(/<div class="tree-label"[^>]*>MORE FROM THE AUTHOR<\/div>[\s\S]*?(?=<div class="explorer-foot">)/);
+    const row = html.match(/<section class="more-row"[\s\S]*?<\/section>/);
+    if (!sidebar) problems.push('no "MORE FROM THE AUTHOR" block in the sidebar');
+    if (!row) problems.push('no "more-row" section at the bottom of the page');
+    for (const [where, block] of [["sidebar", sidebar && sidebar[0]], ["row", row && row[0]]]) {
+        if (!block) continue;
+        const entries = block.match(/<a class="sibling more-item"/g) || [];
+        if (entries.length !== plugins.length) problems.push(`${where}: ${entries.length} plugins, plugins.json has ${plugins.length} besides this one`);
+        for (const p of plugins) {
+            for (const [what, needle] of [
+                ["URL", `href="${esc(p.url)}"`],
+                ["name", `<b>${esc(p.name)}</b>`],
+                ["tagline", `<small>${esc(p.tagline)}</small>`],
+                ["colours", `style="--c-light:${p.color.light};--c-dark:${p.color.dark}"`],
+                ["mark", `>${p.mark}</svg>`],
+            ]) {
+                if (!block.includes(needle)) problems.push(`${where}: ${p.name} (${p.id}) is missing its ${what}`);
+            }
+        }
+        if (block.includes(`href="${selfUrl}"`)) problems.push(`${where}: lists this plugin's own site`);
+    }
+    return problems;
+}
+
+/**
  * Runs every check against one page (`pagePath` relative to `site/`, the
  * root page by default) and returns a list of human-readable issue strings,
  * empty when the page is clean. `idsOf` feeds the cross-page anchor check;
- * without it that check is skipped.
+ * without it that check is skipped. `plugins` (from `parsePlugins`) turns on
+ * the "More from the author" check.
  */
-function runChecks(html, { availableImages, siteFileExists, siteFiles, pagePath = "index.html", idsOf = () => null }) {
+function runChecks(html, { availableImages, siteFileExists, siteFiles, pagePath = "index.html", idsOf = () => null, plugins = null }) {
     const issues = [];
     const isRoot = pagePath === "index.html";
 
@@ -544,6 +598,11 @@ function runChecks(html, { availableImages, siteFileExists, siteFiles, pagePath 
     for (const message of findBadJsonLd(html)) {
         issues.push(`JSON-LD does not parse: ${message}`);
     }
+    if (plugins) {
+        for (const problem of checkMoreBlocks(html, plugins)) {
+            issues.push(`more from the author: ${problem}`);
+        }
+    }
 
     return issues;
 }
@@ -562,7 +621,7 @@ function listFiles(dir) {
     return result;
 }
 
-function main() {
+async function main() {
     const root = path.resolve(__dirname, "..");
     const siteDir = path.join(root, "site");
     const read = (rel) => (fs.existsSync(path.join(siteDir, rel)) ? fs.readFileSync(path.join(siteDir, rel), "utf8") : null);
@@ -577,11 +636,20 @@ function main() {
         .sort();
     const shell = read(SHELL_FILE);
 
+    let plugins;
+    try {
+        plugins = await loadPlugins(root);
+    } catch (err) {
+        console.error(`[site-check] ${err.message}`);
+        process.exit(1);
+    }
+    const blocks = renderBlocks(plugins);
+
     const issues = [];
     const pages = new Map();
     for (const page of pagePaths) {
         try {
-            pages.set(page, fillShell(read(page), shell, page));
+            pages.set(page, fillShell(read(page), shell, page, blocks));
         } catch (err) {
             issues.push(`site/${page}: ${err.message}`);
         }
@@ -589,7 +657,7 @@ function main() {
     const ids = new Map(Array.from(pages, ([page, html]) => [page, extractIds(html)]));
     const idsOf = (rel) => ids.get(rel) || null;
     for (const [page, html] of pages) {
-        for (const issue of runChecks(html, { availableImages, siteFileExists, siteFiles, pagePath: page, idsOf })) {
+        for (const issue of runChecks(html, { availableImages, siteFileExists, siteFiles, pagePath: page, idsOf, plugins })) {
             issues.push(`site/${page}: ${issue}`);
         }
     }
@@ -610,7 +678,7 @@ function main() {
         process.exit(1);
     }
 
-    console.log(`[site-check] site/ is clean (${pagePaths.length} pages).`);
+    console.log(`[site-check] site/ is clean (${pagePaths.length} pages, ${plugins.length} other plugins in the author block).`);
 }
 
 module.exports = {
@@ -643,9 +711,13 @@ module.exports = {
     findBadJsonLd,
     findDashesInText,
     findOrphanPages,
+    checkMoreBlocks,
     runChecks,
 };
 
 if (require.main === module) {
-    main();
+    main().catch((err) => {
+        console.error(`[site-check] ${err.stack || err}`);
+        process.exit(1);
+    });
 }

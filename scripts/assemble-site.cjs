@@ -17,7 +17,11 @@
  *      part before the shell's `<!--shell:content-->` marker in place of the
  *      first placeholder, the part after it in place of the second, with
  *      `{{root}}`, `{{tab}}`, `{{folder}}` and `{{active:<folder>/}}` filled for that page
- *      (`fillShell` in `site-check.cjs`, which checks pages the same way).
+ *      (`fillShell` in `site-check.cjs`, which checks pages the same way), and
+ *      the "More from the author" blocks put in place of `{{more:sidebar}}`
+ *      and `{{more:row}}`. They come from the author's plugins.json
+ *      (`scripts/plugins-block.cjs`), read here at build time; a failed read
+ *      stops the build. `PLUGINS_JSON=<path or url>` reads another copy.
  *      `_shell.html` is a source file and is not copied into `_site/`.
  *   2. `{{version}}` and `{{minAppVersion}}` from `manifest.json`. No page
  *      hand-writes a version: the Pages workflow deploys from a release tag
@@ -29,6 +33,7 @@
 const fs = require("fs");
 const path = require("path");
 const { SHELL_FILE, fillShell, listImageSources } = require("./site-check.cjs");
+const { loadPlugins, renderBlocks } = require("./plugins-block.cjs");
 
 function copyDir(src, dest) {
     fs.mkdirSync(dest, { recursive: true });
@@ -46,8 +51,8 @@ function substitutePlaceholders(html, manifest) {
 }
 
 /** One page as it deploys: the shell put around it, then the version placeholders filled. `pagePath` is relative to the site root. */
-function assemblePage(html, shell, pagePath, manifest) {
-    return substitutePlaceholders(fillShell(html, shell, pagePath), manifest);
+function assemblePage(html, shell, pagePath, manifest, blocks) {
+    return substitutePlaceholders(fillShell(html, shell, pagePath, blocks), manifest);
 }
 
 /** Every `.html` file under `dir`, as forward-slash paths relative to it. */
@@ -61,7 +66,7 @@ function listHtml(dir, sub = "") {
     return result;
 }
 
-function assemble(root) {
+function assemble(root, plugins) {
     const siteDir = path.join(root, "site");
     const outDir = path.join(root, "_site");
     const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
@@ -69,13 +74,15 @@ function assemble(root) {
     const shellPath = path.join(siteDir, SHELL_FILE);
     const shell = fs.existsSync(shellPath) ? fs.readFileSync(shellPath, "utf8") : null;
 
+    const blocks = renderBlocks(plugins);
+
     fs.rmSync(outDir, { recursive: true, force: true });
     copyDir(siteDir, outDir);
     fs.rmSync(path.join(outDir, SHELL_FILE), { force: true });
 
     for (const page of listHtml(outDir)) {
         const pagePath = path.join(outDir, page);
-        fs.writeFileSync(pagePath, assemblePage(fs.readFileSync(pagePath, "utf8"), shell, page, manifest));
+        fs.writeFileSync(pagePath, assemblePage(fs.readFileSync(pagePath, "utf8"), shell, page, manifest, blocks));
     }
 
     const imgDir = path.join(outDir, "img");
@@ -90,8 +97,17 @@ function assemble(root) {
 }
 
 if (require.main === module) {
-    const out = assemble(path.resolve(__dirname, ".."));
-    console.log(`[assemble-site] wrote ${out}`);
+    const root = path.resolve(__dirname, "..");
+    loadPlugins(root).then(
+        (plugins) => {
+            const out = assemble(root, plugins);
+            console.log(`[assemble-site] wrote ${out}`);
+        },
+        (err) => {
+            console.error(`[assemble-site] ${err.message}`);
+            process.exit(1);
+        }
+    );
 }
 
 module.exports = { assemble, assemblePage, substitutePlaceholders };
