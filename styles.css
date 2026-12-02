@@ -188,6 +188,7 @@
 .garmy-keystatus-icon { display: inline-flex; }
 .garmy-keystatus-icon .svg-icon { width: 16px; height: 16px; }
 .garmy-keystatus-sub { margin-top: var(--size-2-1); color: var(--text-muted); }
+.garmy-keystatus-sub.is-stale { color: var(--text-warning); }
 
 /* Phones and coarse pointers */
 @media (max-width: 600px) {

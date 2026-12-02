@@ -1,6 +1,6 @@
 // Garmin Personal API client. Transport is injected: Obsidian's requestUrl in the plugin, a fake in tests.
 import type { Units } from "../core/catalog";
-import { mapActivities, mapDailySummaries, mapHrv, mapSleep, toRecords, type DayMap } from "../core/mapping";
+import { mapActivities, mapDailySummaries, mapHrv, mapSleep, mapVo2Max, toRecords, type DayMap } from "../core/mapping";
 import type { DayRecord } from "../core/types";
 
 const BASE = "https://personal.connectapi.garmin.com";
@@ -25,7 +25,7 @@ export type Scheduler = (ms: number) => { expired: Promise<never>; cancel: () =>
 export interface CancelToken { cancelled: boolean }
 export const REQUEST_TIMEOUT_MS = 30_000;
 
-export interface Progress { step: "daily" | "sleep" | "hrv" | "activities"; done: number; total: number }
+export interface Progress { step: "daily" | "sleep" | "hrv" | "vo2max" | "activities"; done: number; total: number }
 export interface BackfillResult { records: DayRecord[]; warnings: string[]; requests: number }
 
 export const iso = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
@@ -71,7 +71,8 @@ export class GarminClient {
   async getToken(force = false): Promise<string> {
     if (!force && this.token && this.now() - this.tokenAt < 23 * 3600e3) return this.token;
     const res = await this.send({ url: TOKEN_URL, method: "POST", headers: { Authorization: `ApiKey ${this.apiKey}` } });
-    if (res.status === 401 || res.status === 403) throw new GarminError("auth", "Garmin rejected the key. It may be wrong or expired.", res.status);
+    // An expired key makes the token service answer 404 (seen 2026-12-02), so here 404 means a dead key; on a data path it still means a closed endpoint.
+    if (res.status === 401 || res.status === 403 || res.status === 404) throw new GarminError("auth", "Garmin rejected the key. It may be wrong or expired.", res.status);
     if (res.status === 429) throw new GarminError("rate", "Garmin is rate limiting requests.", res.status);
     if (res.status !== 200) throw new GarminError("http", `Token service answered HTTP ${res.status}`, res.status);
     const raw = res.text.trim();
@@ -101,11 +102,12 @@ export class GarminClient {
     if (res.status === 401 || res.status === 403) throw new GarminError("auth", "Garmin rejected the token.", res.status);
     if (res.status === 429) throw new GarminError("rate", "Garmin is rate limiting requests.", res.status);
     if (res.status !== 200) throw new GarminError("http", `HTTP ${res.status} on ${path.split("?")[0]}`, res.status);
+    if (res.text.trim() === "") throw new GarminError("parse", `Empty answer from ${path.split("?")[0]}`, 200);
     try { return JSON.parse(res.text); } catch { throw new GarminError("parse", `Not JSON from ${path.split("?")[0]}`); }
   }
 
   /**
-   * Everything the dashboards need for [from, to]: one call per year for daily summaries and HRV,
+   * Everything the dashboards need for [from, to]: one call per year for daily summaries, HRV and VO2 max,
    * one per 31 days for sleep, one per 200 activities. A failed optional part becomes a warning.
    */
   async backfill(from: string, to: string, onProgress: (p: Progress) => void = () => undefined, cancel?: CancelToken, units: Units = "metric"): Promise<BackfillResult> {
@@ -119,17 +121,26 @@ export class GarminClient {
       if (!outage.first && e instanceof GarminError) outage.first = e;
       warnings.push(`${label}: ${e instanceof Error ? e.message : String(e)}`);
     };
-    const part = async (step: Progress["step"], ranges: Array<[string, string]>, run: (a: string, b: string) => Promise<void>): Promise<void> => {
+    const part = async (step: Progress["step"], ranges: Array<[string, string]>, run: (a: string, b: string) => Promise<void | "closed">): Promise<void> => {
       let done = 0;
       onProgress({ step, done, total: ranges.length });
       for (const [a, b] of ranges) {
-        try { await run(a, b); succeeded++; } catch (e) { failed(e, `${step} ${a}..${b}`); }
+        try { if ((await run(a, b)) !== "closed") succeeded++; } catch (e) { failed(e, `${step} ${a}..${b}`); }
         onProgress({ step, done: ++done, total: ranges.length });
       }
     };
     await part("daily", chunkRange(from, to, 365), async (a, b) => mapDailySummaries(await this.getJson(`/usersummary-service/v2/dailysummaries?startDate=${a}&endDate=${b}`), days));
     await part("sleep", chunkRange(from, to, 31), async (a, b) => mapSleep(await this.getJson(`/sleep-service/sleep/dailySleepSummariesByDate?startDate=${a}&endDate=${b}`), days));
     await part("hrv", chunkRange(from, to, 365), async (a, b) => mapHrv(await this.getJson(`/hrv-service/hrv/daily/${a}/${b}`), days));
+    // Optional: where the endpoint answers 404 there is simply no VO2 max. That is neither a warning nor proof that Garmin is up.
+    // Garmin accepts at most 367 days per call (probed 2026-12-02: 367 is 200, 370 is 400), so a year (365) is safe.
+    await part("vo2max", chunkRange(from, to, 365), async (a, b) => {
+      try { mapVo2Max(await this.getJson(`/metrics-service/metrics/maxmet/daily/${a}/${b}`), days); } catch (e) {
+        // 404, 204 and an empty 200 all mean "nothing here"; text that is not JSON still is a warning
+        if (e instanceof GarminError && (e.status === 404 || e.status === 204 || (e.kind === "parse" && e.status === 200))) return "closed";
+        throw e;
+      }
+    });
     onProgress({ step: "activities", done: 0, total: 1 });
     let start = 0;
     const activities: unknown[] = []; // mapped once at the end: a day can span two pages

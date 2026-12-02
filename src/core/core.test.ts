@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compose, niceUp } from "./compose";
-import { formatDuration, mapActivities, mapDailySummaries, mapHrv, mapSleep, type DayMap } from "./mapping";
+import { formatDuration, mapActivities, mapDailySummaries, mapHrv, mapSleep, mapVo2Max, type DayMap } from "./mapping";
 import { buildProfile } from "./profile";
 import type { DayRecord } from "./types";
 
@@ -24,11 +24,58 @@ describe("mapping", () => {
     expect(days.get("2026-11-01")).toEqual({ sleep_score: 94, sleep_duration: "7h 43min" });
     expect(days.has("2026-11-02")).toBe(false);
   });
+  it("maps the night's blood oxygen and breathing", () => {
+    const days: DayMap = new Map();
+    mapSleep([
+      { calendarDate: "2026-11-01", sleepTimeSeconds: 27780, averageSpO2Value: 95.46, lowestSpO2Value: 88, averageRespirationValue: 14.24, lowestRespirationValue: 9 },
+      { calendarDate: "2026-11-02", averageSpO2Value: 96, lowestRespirationValue: 11 }, // no sleep time or score: the readings still count
+      { calendarDate: "2026-11-03", highestSpO2Value: 100, highestRespirationValue: 20 }, // highs are not kept
+    ], days);
+    expect(days.get("2026-11-01")).toEqual({ sleep_duration: "7h 43min", spo2_avg: 95.5, spo2_low: 88, resp_avg: 14.2, resp_low: 9 });
+    expect(days.get("2026-11-02")).toEqual({ spo2_avg: 96, resp_low: 11 });
+    expect(days.has("2026-11-03")).toBe(false);
+  });
+  it("drops night readings that are not a measurement", () => {
+    const days: DayMap = new Map();
+    mapSleep([
+      { calendarDate: "2026-11-01", sleepTimeSeconds: 27000, averageSpO2Value: 0, lowestSpO2Value: -1, averageRespirationValue: 0, lowestRespirationValue: 3 },
+      { calendarDate: "2026-11-02", sleepTimeSeconds: 27000, averageSpO2Value: 101, lowestSpO2Value: 49, averageRespirationValue: 61, lowestRespirationValue: "9" },
+      { calendarDate: "2026-11-03", sleepTimeSeconds: 27000, averageSpO2Value: 50, lowestSpO2Value: 100, averageRespirationValue: 4, lowestRespirationValue: 60 },
+      { calendarDate: "2026-11-04", sleepTimeSeconds: 27000, averageSpO2Value: null, lowestSpO2Value: Number.NaN },
+    ], days);
+    expect(days.get("2026-11-01")).toEqual({ sleep_duration: "7h 30min" });
+    expect(days.get("2026-11-02")).toEqual({ sleep_duration: "7h 30min" });
+    expect(days.get("2026-11-03")).toEqual({ sleep_duration: "7h 30min", spo2_avg: 50, spo2_low: 100, resp_avg: 4, resp_low: 60 });
+    expect(days.get("2026-11-04")).toEqual({ sleep_duration: "7h 30min" });
+  });
   it("maps hrv last night average", () => {
     const days: DayMap = new Map();
     mapHrv({ hrvSummaries: [{ calendarDate: "2026-11-01", lastNightAvg: 44 }, { calendarDate: "2026-11-02" }] }, days);
     expect(days.get("2026-11-01")).toEqual({ hrv: 44 });
     expect(days.has("2026-11-02")).toBe(false);
+  });
+  it("maps VO2 max for running and cycling, only on days that have a value", () => {
+    const days: DayMap = new Map();
+    mapVo2Max([
+      { generic: { calendarDate: "2026-11-01", vo2MaxValue: 52, vo2MaxPreciseValue: 52.34 }, cycling: null },
+      { generic: { calendarDate: "2026-11-02", vo2MaxValue: 53, vo2MaxPreciseValue: 52.96 }, cycling: { calendarDate: "2026-11-02", vo2MaxValue: 49, vo2MaxPreciseValue: 48.6 } },
+      { generic: null, cycling: { calendarDate: "2026-11-03", vo2MaxValue: 50 } },
+    ], days);
+    expect(days.get("2026-11-01")).toEqual({ vo2max_run: 52.3 });
+    expect(days.get("2026-11-02")).toEqual({ vo2max_run: 53, vo2max_bike: 48.6 });
+    expect(days.get("2026-11-03")).toEqual({ vo2max_bike: 50 }); // no precise value: the whole number
+  });
+  it("ignores VO2 max entries that are not a reading", () => {
+    const days: DayMap = new Map();
+    mapVo2Max([
+      { generic: { calendarDate: "2026-11-01", vo2MaxValue: 0, vo2MaxPreciseValue: 0 } },
+      { generic: { calendarDate: "2026-11-02", vo2MaxValue: 400 } },
+      { generic: { vo2MaxValue: 50 } },
+      { generic: { calendarDate: "2026-11-04", vo2MaxValue: "52" } },
+      "junk", null,
+    ], days);
+    mapVo2Max({ not: "a list" }, days);
+    expect(days.size).toBe(0);
   });
   it("sums activities per day by sport and ignores multisport and unknown types", () => {
     const days: DayMap = new Map();

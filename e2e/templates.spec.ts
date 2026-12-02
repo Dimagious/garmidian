@@ -17,6 +17,13 @@ async function reachChoose(win: Page, obsidian: ObsidianHelpers, days = 120): Pr
     await win.locator(".garmy-preview-btn").waitFor({ timeout: 15_000 });
 }
 
+/** Chart titles the demo data must draw, per dashboard (English labels). */
+const CHART_TITLES: Record<string, string[]> = {
+    recovery: ["VO2 max (run) / VO2 max (bike)"],
+    "sport:run": ["VO2 max (run)"],
+    sleep: ["SpO2 (average) / SpO2 (lowest)", "Respiration (average) / Respiration (lowest)"],
+};
+
 const card = (win: Page, id: string) => win.locator(`input.garmy-tpl-${id.replace(":", "-")}`);
 
 test.describe("dashboard library", () => {
@@ -54,6 +61,9 @@ test.describe("dashboard library", () => {
             const report = await dashyReport(win, ".garmy-preview");
             expect(report.diagnostics, `${id}: Dashy diagnostics`).toEqual([]);
             expect(report.unrendered, `${id}: blocks that did not draw`).toEqual([]);
+            // the demo account has VO2 max and night SpO2 and breathing, so these charts must be drawn, not just free of warnings
+            const drawn = await win.locator(".garmy-preview").innerText();
+            for (const title of CHART_TITLES[id] ?? []) expect(drawn, `${id}: chart "${title}"`).toContain(title);
             await win.locator(".garmy-back").click();
             await win.locator(".garmy-preview-btn").waitFor({ timeout: 10_000 });
         }

@@ -112,7 +112,7 @@
         <h2>How it works: key, load, choose, preview</h2>
         <ol class="steps">
           <li><b>Key.</b> In Garmin Connect open Settings, then Personal API Key. Accept the terms, create a key and pick how long it lives. Garmin shows it once. Copy it and paste it into the wizard. Garmy checks it with Garmin before moving on.</li>
-          <li><b>Load.</b> Pick 30 days, 90 days or one year. Garmy reads steps, heart rate and stress, sleep, HRV and workouts, about 17 requests for a year, and saves one note per day in <code>Garmy/data</code>. Keep the window open until it finishes.</li>
+          <li><b>Load.</b> Pick 30 days, 90 days or one year. Garmy reads steps, heart rate and stress, sleep with blood oxygen and respiration, HRV, VO2 max and workouts, about 18 requests for a year, and saves one note per day in <code>Garmy/data</code>. Keep the window open until it finishes.</li>
           <li><b>Choose.</b> Pick a kind of dashboard from the library. Cards your data cannot fill yet are greyed out and say what they wait for. Options hold an optional races folder and the language of the labels.</li>
           <li><b>Preview.</b> The wizard draws the dashboard on your own numbers. <b>Create a note</b> or <b>Insert into the current note</b>.</li>
         </ol>
@@ -151,7 +151,7 @@ run_min: 51
 ---</code></pre>
         </div>
         </div>
-        <p class="muted" style="font-size:14.5px">Garmy writes a property only when Garmin returns the number: <code>steps</code>, <code>resting_hr</code>, <code>stress</code>, <code>body_battery</code> (the day's highest value), <code>sleep_score</code>, <code>sleep_duration</code>, <code>hrv</code>, and per sport <code>run_km</code>, <code>run_min</code>, <code>bike_km</code>, <code>bike_min</code>, <code>swim_km</code>, <code>swim_min</code>, <code>strength_min</code>. Folders are configurable in settings.</p>
+        <p class="muted" style="font-size:14.5px">Garmy writes a property only when Garmin returns the number: <code>steps</code>, <code>resting_hr</code>, <code>stress</code>, <code>body_battery</code> (the day's highest value), <code>sleep_score</code>, <code>sleep_duration</code>, <code>hrv</code>, <code>spo2_avg</code>, <code>spo2_low</code>, <code>resp_avg</code> and <code>resp_low</code> (blood oxygen and respiration in the night), <code>vo2max_run</code> and <code>vo2max_bike</code> (only on days Garmin has them), and per sport <code>run_km</code>, <code>run_min</code>, <code>bike_km</code>, <code>bike_min</code>, <code>swim_km</code>, <code>swim_min</code>, <code>strength_min</code>. Folders are configurable in settings.</p>
         <p class="muted" style="font-size:14.5px">Kilometers or miles: choose in the wizard (More options) or in settings. In miles mode the distances are <code>run_mi</code>, <code>bike_mi</code> and <code>swim_yd</code>, because a pool is measured in yards. Switching converts the notes already on disk and asks Garmin for nothing.</p>
         <div class="callout tip">
           <div class="callout-title"><svg><use href="#i-info"/></svg>Already keep Garmin numbers in your notes?</div>
@@ -330,7 +330,7 @@ garmy: "1|Garmy/data|recovery,activity,training||en||"
         </ul>
         <h3>What it leaves out</h3>
         <ul class="nope">
-          <li>Training Readiness and a VO2 max number. Garmin's Personal API does not provide them.</li>
+          <li>Training Readiness. Garmin's Personal API does not provide it.</li>
           <li><code>distance_km</code>. The range endpoints report walking distance only, so Garmy writes no daily distance rather than show a wrong one.</li>
           <li>Interpretation. Garmy draws your numbers and does not coach you.</li>
           <li>Multi-sport activities are not split into their sports.</li>
@@ -354,7 +354,7 @@ garmy: "1|Garmy/data|recovery,activity,training||en||"
         </details>
         <details class="callout">
           <summary class="callout-title"><svg><use href="#i-help"/></svg>The key stopped working. What now?<svg class="chev"><use href="#i-right"/></svg></summary>
-          <p>A key works for the lifetime you chose when you created it. When Garmin rejects it, Garmy says so once and settings show <b>Replace key</b>. Create a new key in Garmin Connect and paste it in the wizard.</p>
+          <p>A key works for the lifetime you chose when you created it. When Garmin rejects it, Garmy says so once and settings show <b>Replace key</b>. If automatic sync has not succeeded for more than two days, the key row in settings says so too. Create a new key in Garmin Connect and paste it in the wizard.</p>
         </details>
         <details class="callout">
           <summary class="callout-title"><svg><use href="#i-help"/></svg>Does it work on my phone?<svg class="chev"><use href="#i-right"/></svg></summary>
@@ -365,8 +365,8 @@ garmy: "1|Garmy/data|recovery,activity,training||en||"
           <p>No. Rebuild replaces only what is between <code>%% garmy:start %%</code> and <code>%% garmy:end %%</code>. Text above, below or around it stays.</p>
         </details>
         <details class="callout">
-          <summary class="callout-title"><svg><use href="#i-help"/></svg>Why is there no Training Readiness or VO2 max?<svg class="chev"><use href="#i-right"/></svg></summary>
-          <p>Garmin's Personal API does not provide them, so there is nothing for Garmy to read.</p>
+          <summary class="callout-title"><svg><use href="#i-help"/></svg>Why is there no Training Readiness?<svg class="chev"><use href="#i-right"/></svg></summary>
+          <p>Garmin's Personal API does not provide it, so there is nothing for Garmy to read.</p>
         </details>
         <details class="callout">
           <summary class="callout-title"><svg><use href="#i-help"/></svg>Can it overwrite the notes Health Sync wrote?<svg class="chev"><use href="#i-right"/></svg></summary>

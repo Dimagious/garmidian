@@ -58,6 +58,15 @@ test.describe("sync", () => {
         await expect(win.locator(".garmy-wizard")).toBeVisible();
     });
 
+    test("an expired key (the token service answers 404) is shown as rejected", async ({ win, obsidian }) => {
+        await fakeGarmin(obsidian, 40, "token404");
+        await setKey(win, "k");
+        await runSync(obsidian);
+        await expect(win.locator(".notice")).toContainText("rejected the key");
+        const problem = await obsidian.evaluate((app: GarmyApp) => app.plugins.plugins.garmidian?.settings.keyProblem);
+        expect(problem).toBe(localDay(0));
+    });
+
     test("a sync that fails offline stays quiet in the background", async ({ win, obsidian }) => {
         await fakeGarmin(obsidian, 40, "offline");
         await setKey(win, "k");

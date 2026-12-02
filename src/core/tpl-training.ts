@@ -8,6 +8,9 @@ import { distanceFor } from "./units";
 const TRI = ["swim", "bike", "run"];
 const triSports = (c: Ctx): string[] => TRI.filter((s) => c.sports.includes(s));
 
+/** The VO2 max field Garmin keeps for a sport; Garmin has one for running and one for cycling. */
+const VO2_OF: Record<string, string> = { run: "vo2max_run", bike: "vo2max_bike" };
+
 const cmp = (c: Ctx): Row => (c.p.span >= 14 ? { compare: true, better: "up" } : {});
 
 /** What a sport is measured in: its distance when it has one, otherwise the minutes. */
@@ -67,6 +70,8 @@ export function sport(c: Ctx, s: string): void {
     const win = c.trainingWindow();
     add("sport.chart.volume", fence("dashy-chart", ["source: " + src, `field: ${v.field}`, "type: bar", ...win, "agg: sum", `color: ${sp.color}`, "label: " + q(v.distance ? t.chartVolume : t.chartMinutes), ...(v.unit ? ["unit: " + q(v.unit.trim())] : []), `precision: ${v.precision}`, ...(weeklyGoal ? [`goal: ${weeklyGoal}`] : []), "title: " + q(v.distance ? t.chartVolume : t.chartMinutes)]));
     add("sport.chart.sessions", fence("dashy-chart", ["source: " + src, `where: ${q(`${m} > 0`)}`, "type: bar", ...win, "agg: count", `color: ${sp.color}`, "label: " + q(t.sessions), "title: " + q(t.chartSessions)]));
+    const vo2 = VO2_OF[s];
+    if (vo2 && has(p, vo2)) add("sport.chart.vo2max", fence("dashy-chart", ["source: " + src, `field: ${vo2}`, "agg: avg", ...win, `color: ${c.colorOf(vo2)}`, "label: " + q(lbl(vo2)), "title: " + q(lbl(vo2))]));
   } else c.skip("sport.charts", `span ${p.span} < 7`);
 
   if (p.span >= 7) add("sport.heatmap.month", fence("heatmap", ["source: " + src, "range: month", "layout: calendar", "title: " + q(t.monthByDay), c.layers([s])]));
@@ -96,6 +101,8 @@ export function triathlon(c: Ctx): void {
 
   if (R !== null) {
     add("tri.chart.minutes", fence("dashy-chart", ["source: " + src, "type: bar", ...c.trainingWindow(), "agg: sum", "title: " + q(t.chartMinutes), series(list.map((s) => ({ field: SPORTS[s]!.min, label: lbl(s), color: SPORTS[s]!.color })))]));
+    const fit = c.avail(list.map((s) => VO2_OF[s] ?? ""));
+    if (fit.length) add("tri.chart.vo2max", fence("dashy-chart", ["source: " + src, ...c.trainingWindow(), "agg: avg", "title: " + q(fit.map(lbl).join(" / ")), series(fit.map((f) => ({ field: f, label: lbl(f), color: c.colorOf(f) })))]));
   } else c.skip("tri.chart", `span ${p.span} < 7`);
   if (p.span >= 7) add("tri.heatmap.month", fence("heatmap", ["source: " + src, "range: month", "layout: calendar", "pick: max", "title: " + q(t.monthByDay), c.layers(list)]));
   if (p.span >= 60) add("tri.heatmap.year", fence("heatmap", ["source: " + src, "range: 365d", "pick: max", "title: " + q(t.yearBySport), c.layers(list)]));

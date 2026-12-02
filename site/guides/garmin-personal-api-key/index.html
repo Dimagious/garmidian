@@ -91,14 +91,15 @@
         </ul>
 
         <h2 id="reads" data-short="What Garmy reads with it">What Garmy reads with it</h2>
-        <p>Garmy exchanges the key for a token that is valid for 24 hours, then calls four Garmin services. A year of history takes about 17 requests.</p>
+        <p>Garmy exchanges the key for a token that is valid for 24 hours, then calls five Garmin services. A year of history takes about 18 requests.</p>
         <div class="table-wrap">
           <table class="cmp">
             <thead><tr><th>Service</th><th class="us">What Garmy takes</th><th>Written as</th></tr></thead>
             <tbody>
               <tr><td><code>dailysummaries</code></td><td data-h="Takes" class="us"><span>Steps, resting heart rate, average stress, the day's highest Body Battery</span></td><td data-h="Written as"><span><code>steps</code> <code>resting_hr</code> <code>stress</code> <code>body_battery</code></span></td></tr>
-              <tr><td><code>dailySleepSummariesByDate</code></td><td data-h="Takes" class="us"><span>Overall sleep score, time asleep</span></td><td data-h="Written as"><span><code>sleep_score</code> <code>sleep_duration</code></span></td></tr>
+              <tr><td><code>dailySleepSummariesByDate</code></td><td data-h="Takes" class="us"><span>Overall sleep score, time asleep, the night's blood oxygen and respiration (average and lowest)</span></td><td data-h="Written as"><span><code>sleep_score</code> <code>sleep_duration</code> <code>spo2_avg</code> <code>spo2_low</code> <code>resp_avg</code> <code>resp_low</code></span></td></tr>
               <tr><td><code>hrv/daily</code></td><td data-h="Takes" class="us"><span>Last night's average HRV</span></td><td data-h="Written as"><span><code>hrv</code></span></td></tr>
+              <tr><td><code>maxmet/daily</code></td><td data-h="Takes" class="us"><span>VO2 max for running and cycling, on the days Garmin has a value</span></td><td data-h="Written as"><span><code>vo2max_run</code> <code>vo2max_bike</code></span></td></tr>
               <tr><td><code>activities/search</code></td><td data-h="Takes" class="us"><span>Runs, rides, swims and strength sessions: distance and duration, summed per day</span></td><td data-h="Written as"><span><code>run_km</code> <code>run_min</code> <code>bike_km</code> <code>bike_min</code> <code>swim_km</code> <code>swim_min</code> <code>strength_min</code></span></td></tr>
             </tbody>
           </table>
@@ -108,13 +109,12 @@
         <h2 id="cannot" data-short="What it cannot do">What it cannot do</h2>
         <ul class="nope">
           <li>Training Readiness. The Personal API does not provide it.</li>
-          <li>A VO2 max number. Same reason.</li>
           <li>A full daily distance. The range endpoints report walking distance only, so Garmy does not write <code>distance_km</code> rather than show a wrong number.</li>
           <li>Splitting a multi-sport activity into its sports.</li>
         </ul>
 
         <h2 id="lifetime" data-short="How long it lasts">How long it lasts</h2>
-        <p>You choose the lifetime when you create the key. When Garmin rejects the key, Garmy says so once and settings show <b>Replace key</b>. Create a new key in Garmin Connect and paste it in the wizard. The 24 hour token cannot be refreshed, so Garmy asks for a new one after 23 hours.</p>
+        <p>You choose the lifetime when you create the key. When Garmin rejects the key, Garmy says so once and settings show <b>Replace key</b>. If automatic sync has not succeeded for more than two days, the key row in settings says so too. Create a new key in Garmin Connect and paste it in the wizard. The 24 hour token cannot be refreshed, so Garmy asks for a new one after 23 hours.</p>
 
         <h2 id="kept" data-short="Where the key is kept">Where the key is kept</h2>
         <p>It is kept in Obsidian's secure storage. It is never written to a note, to <code>data.json</code> or to a log, and error messages never contain it. <b>Forget key</b> in Garmy's settings removes it. The details are in <a href="https://github.com/Dimagious/garmidian/blob/main/SECURITY.md">SECURITY.md</a>.</p>

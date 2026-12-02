@@ -43,7 +43,7 @@ export interface SyncUi {
   setSyncName: string; setSyncDesc: string; syncOff: string; sync6: string; sync12: string; sync24: string;
   setUnitsName: string; setUnitsDesc: string; unitsMetric: string; unitsImperial: string; noticeUnitsChanged: string;
   setSyncNowName: string; setSyncNowDesc: string; setSyncNow: string; setLastSyncAt: string;
-  setKeyRejected: (date: string) => string; setReplaceKey: string;
+  setKeyRejected: (date: string) => string; setStale: (days: number) => string; setReplaceKey: string;
   noticeSynced: (days: number) => string; noticeNoKey: string; noticeOffline: string; noticeRate: string; noticeFailed: string;
   noticeKeyRejected: string; noticeReplaceKey: string;
   useNotesTitle: string; useNotesHint: string; findNotes: string; notesNone: string; notesFound: string; notesFolder: (folder: string, n: number) => string;
@@ -51,7 +51,7 @@ export interface SyncUi {
 }
 
 /** Words used inside the generated dashboard notes. */
-export const LABEL_KEYS = ["sleep_score", "sleep_duration", "hrv", "resting_hr", "training_readiness", "body_battery", "stress", "steps", "distance_km", "run", "bike", "swim", "strength", "latestNight", "latest", "days", "now", "weekVsUsual", "week", "trends", "activity", "training", "races", "recovery", "stepsPerDay", "stepsStreak", "km7", "chartSteps", "chartMinutes", "yearBySport", "monthByDay", "goals", "nextRace", "waitWeek", "waitMonth", "sum7", "monthCard", "title", "month", "madeBy", "dataSource", "tplOverview", "tplGlance", "tplSleep", "tplRecovery", "tplSteps", "tplTriathlon", "tplRace", "tplWeek", "tplYear", "tplEmpty", "avg7", "best30", "bestDay", "bestStreak", "brick", "buildUp", "byMonth", "calmDays", "chargedDays", "chartSessions", "chartVolume", "days10k", "last4", "longest", "nights7h", "nights80", "sessions", "stepsMonth", "streakNow", "thisMonth", "thisYear", "time", "weeklyAvgSteps", "yearAverages", "yearTotals"] as const;
+export const LABEL_KEYS = ["sleep_score", "sleep_duration", "hrv", "resting_hr", "training_readiness", "body_battery", "stress", "vo2max_run", "vo2max_bike", "spo2_avg", "spo2_low", "resp_avg", "resp_low", "steps", "distance_km", "run", "bike", "swim", "strength", "latestNight", "latest", "days", "now", "weekVsUsual", "week", "trends", "activity", "training", "races", "recovery", "stepsPerDay", "stepsStreak", "km7", "chartSteps", "chartMinutes", "yearBySport", "monthByDay", "goals", "nextRace", "waitWeek", "waitMonth", "sum7", "monthCard", "title", "month", "madeBy", "dataSource", "tplOverview", "tplGlance", "tplSleep", "tplRecovery", "tplSteps", "tplTriathlon", "tplRace", "tplWeek", "tplYear", "tplEmpty", "avg7", "best30", "bestDay", "bestStreak", "brick", "buildUp", "byMonth", "calmDays", "chargedDays", "chartSessions", "chartVolume", "days10k", "last4", "longest", "nights7h", "nights80", "sessions", "stepsMonth", "streakNow", "thisMonth", "thisYear", "time", "weeklyAvgSteps", "yearAverages", "yearTotals"] as const;
 export type LabelKey = (typeof LABEL_KEYS)[number];
 
 export interface Locale {
