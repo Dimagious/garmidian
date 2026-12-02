@@ -1,0 +1,10 @@
+# Blank issues stay on: a short question should not have to fit a template.
+blank_issues_enabled: true
+
+contact_links:
+  - name: Guides
+    url: https://dimagious.github.io/garmidian/guides/
+    about: Getting the Personal API key, each dashboard, moving from Health Sync. Worth a look before filing.
+  - name: Website
+    url: https://dimagious.github.io/garmidian/
+    about: What Garmy does, what it writes and what it does not do.
