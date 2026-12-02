@@ -16,7 +16,7 @@ export const es: Locale = {
   errBadTitle: "Clave no aceptada", errNetTitle: "Sin conexión con Garmin", errRateTitle: "Garmin pide esperar", errEmptyTitle: "Aún no hay clave", errStopTitle: "Carga detenida", errNoDataTitle: "Aún no hay datos", errNoNoteTitle: "No hay ninguna nota abierta", errRenderTitle: "La vista previa no se generó",
   errNewKey: "Pegar otra clave", errRetry: "Reintentar",
   loadTitle: "Carga tu historial", loadIntro: "Cargamos tu historial y lo guardamos como una nota por día, así los paneles funcionan sin conexión.", loadWait: "Mantén esta ventana abierta hasta que termine la carga.", period: "Periodo", days30: "30 días", days90: "90 días", days365: "Un año", start: "Cargar", starting: "Cargando...", useSaved: "Usar lo ya guardado", savedInfo: "Días ya guardados:",
-  progress: { daily: "Pasos, frecuencia cardiaca, estrés", sleep: "Sueño", hrv: "HRV", activities: "Entrenamientos" }, partWaiting: "En espera", partDone: "Listo", partWarn: "Carga parcial", partStopped: "Detenido",
+  progress: { daily: "Pasos, frecuencia cardiaca, estrés", sleep: "Sueño", hrv: "HRV", vo2max: "VO2 máx.", activities: "Entrenamientos" }, partWaiting: "En espera", partDone: "Listo", partWarn: "Carga parcial", partStopped: "Detenido",
   loaded: "Días cargados:", summaryPeriod: "Periodo", summaryPartial: "Algunos datos no llegaron. El panel usará lo que hay.", summaryContinue: "Continuar",
   stoppedAuth: "Garmin dejó de aceptar la clave durante la carga. Vuelve al paso Clave y pega otra.", stoppedRate: "Garmin pidió reducir el ritmo. Espera un minuto y vuelve a empezar.", stoppedNet: "Se perdió la conexión. Las notas ya guardadas no se han tocado, así que puedes empezar de nuevo.", stoppedOther: "Garmin respondió de una forma inesperada. Inténtalo de nuevo y, si se repite, elige un periodo más corto.",
   chooseTitle: "Qué mostrar", chooseIntro: "Solo se ofrece lo que existe en tus datos.", groups: { recovery: "Recuperación", activity: "Movimiento", training: "Entrenamiento" },
@@ -47,6 +47,7 @@ export const es: Locale = {
   labels: {
   sleep_score: "Sueño", sleep_duration: "Duración del sueño", hrv: "HRV", resting_hr: "FC en reposo",
   training_readiness: "Disponibilidad", body_battery: "Body Battery", stress: "Estrés", steps: "Pasos", distance_km: "Distancia",
+  vo2max_run: "VO2 máx. (correr)", vo2max_bike: "VO2 máx. (ciclismo)",
   run: "Correr", bike: "Ciclismo", swim: "Natación", strength: "Fuerza",
   latestNight: "anoche", latest: "última medición", days: " d",
   now: "Ahora", weekVsUsual: "7 días vs. lo habitual", week: "7 días", trends: "Tendencias",

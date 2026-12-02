@@ -94,7 +94,7 @@ If Garmin Health Sync or your own script writes metrics such as `steps` or `slee
 
 ## What it writes
 
-One note per day in `Garmy/data`, with these properties when Garmin has them: `steps`, `resting_hr`, `stress`, `sleep_score`, `sleep_duration`, `hrv`, `body_battery` (the day's highest value), and per sport `run_km`, `run_min`, `bike_km`, `bike_min`, `swim_km`, `swim_min`, `strength_min`. Folders are configurable.
+One note per day in `Garmy/data`, with these properties when Garmin has them: `steps`, `resting_hr`, `stress`, `sleep_score`, `sleep_duration`, `hrv`, `body_battery` (the day's highest value), `vo2max_run` and `vo2max_bike` (only on days Garmin recomputed them; load your history again in the wizard to fill in past days), and per sport `run_km`, `run_min`, `bike_km`, `bike_min`, `swim_km`, `swim_min`, `strength_min`. Folders are configurable.
 
 **Kilometers or miles.** Choose in the wizard (More options) or in settings. In miles mode the distances are `run_mi`, `bike_mi` and `swim_yd`, because a pool is measured in yards. A fresh install on an en-US machine starts in miles, everything else in kilometers. Switching converts the notes already on disk, asks Garmin for nothing, and keeps both sets of properties, so you can switch back. Run **Rebuild the dashboard in this note** to redraw a dashboard in the new unit.
 

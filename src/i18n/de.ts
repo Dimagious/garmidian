@@ -16,7 +16,7 @@ export const de: Locale = {
   errBadTitle: "Schlüssel nicht akzeptiert", errNetTitle: "Keine Verbindung zu Garmin", errRateTitle: "Garmin bittet um eine Pause", errEmptyTitle: "Noch kein Schlüssel", errStopTitle: "Laden gestoppt", errNoDataTitle: "Noch keine Daten", errNoNoteTitle: "Keine geöffnete Notiz", errRenderTitle: "Vorschau nicht dargestellt",
   errNewKey: "Anderen Schlüssel einfügen", errRetry: "Erneut versuchen",
   loadTitle: "Verlauf laden", loadIntro: "Wir laden deinen Verlauf und speichern ihn als eine Notiz pro Tag, damit die Dashboards auch offline funktionieren.", loadWait: "Lass dieses Fenster offen, bis das Laden fertig ist.", period: "Zeitraum", days30: "30 Tage", days90: "90 Tage", days365: "Ein Jahr", start: "Laden", starting: "Lade...", useSaved: "Bereits Gespeichertes verwenden", savedInfo: "Bereits gespeicherte Tage:",
-  progress: { daily: "Schritte, Herzfrequenz, Stress", sleep: "Schlaf", hrv: "HRV", activities: "Trainings" }, partWaiting: "Wartet", partDone: "Fertig", partWarn: "Teilweise geladen", partStopped: "Gestoppt",
+  progress: { daily: "Schritte, Herzfrequenz, Stress", sleep: "Schlaf", hrv: "HRV", vo2max: "VO2max", activities: "Trainings" }, partWaiting: "Wartet", partDone: "Fertig", partWarn: "Teilweise geladen", partStopped: "Gestoppt",
   loaded: "Geladene Tage:", summaryPeriod: "Zeitraum", summaryPartial: "Einige Daten sind nicht angekommen. Das Dashboard nutzt, was vorhanden ist.", summaryContinue: "Weiter",
   stoppedAuth: "Garmin hat den Schlüssel während des Ladens nicht mehr akzeptiert. Gehe zurück zum Schritt Schlüssel und füge einen anderen ein.", stoppedRate: "Garmin hat darum gebeten, langsamer zu machen. Warte eine Minute und starte erneut.", stoppedNet: "Die Verbindung ist abgebrochen. Bereits gespeicherte Notizen bleiben unverändert, du kannst also neu starten.", stoppedOther: "Garmin hat anders geantwortet als erwartet. Versuche es erneut und wähle bei Wiederholung einen kürzeren Zeitraum.",
   chooseTitle: "Was angezeigt wird", chooseIntro: "Angeboten wird nur, was in deinen Daten vorkommt.", groups: { recovery: "Erholung", activity: "Bewegung", training: "Training" },
@@ -47,6 +47,7 @@ export const de: Locale = {
   labels: {
   sleep_score: "Schlaf", sleep_duration: "Schlafdauer", hrv: "HRV", resting_hr: "Ruheherzfrequenz",
   training_readiness: "Trainingsbereitschaft", body_battery: "Body Battery", stress: "Stress", steps: "Schritte", distance_km: "Distanz",
+  vo2max_run: "VO2max (Laufen)", vo2max_bike: "VO2max (Rad)",
   run: "Laufen", bike: "Rad", swim: "Schwimmen", strength: "Kraft",
   latestNight: "letzte Nacht", latest: "letzter Wert", days: " T",
   now: "Jetzt", weekVsUsual: "7 Tage vs. Normal", week: "7 Tage", trends: "Trends",

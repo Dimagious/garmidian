@@ -16,7 +16,7 @@ export const ru: Locale = {
   errBadTitle: "Ключ не подошёл", errNetTitle: "Нет связи с Garmin", errRateTitle: "Garmin просит подождать", errEmptyTitle: "Ключа пока нет", errStopTitle: "Загрузка остановилась", errNoDataTitle: "Данных пока нет", errNoNoteTitle: "Нет открытой заметки", errRenderTitle: "Просмотр не отрисовался",
   errNewKey: "Вставить другой ключ", errRetry: "Повторить",
   loadTitle: "Загрузите историю", loadIntro: "Загрузим историю и сохраним её заметками по дням, чтобы дашборды работали без сети.", loadWait: "Не закрывайте окно, пока загрузка не закончится.", period: "За какой период", days30: "30 дней", days90: "90 дней", days365: "Год", start: "Загрузить", starting: "Загружаем...", useSaved: "Использовать уже сохранённое", savedInfo: "Уже сохранено дней:",
-  progress: { daily: "Шаги, пульс, стресс", sleep: "Сон", hrv: "HRV", activities: "Тренировки" }, partWaiting: "Ждёт", partDone: "Готово", partWarn: "Загружено не всё", partStopped: "Остановлено",
+  progress: { daily: "Шаги, пульс, стресс", sleep: "Сон", hrv: "HRV", vo2max: "VO2 max", activities: "Тренировки" }, partWaiting: "Ждёт", partDone: "Готово", partWarn: "Загружено не всё", partStopped: "Остановлено",
   loaded: "Загружено дней:", summaryPeriod: "Период", summaryPartial: "Часть данных не пришла. Дашборд построится из того, что есть.", summaryContinue: "Продолжить",
   stoppedAuth: "Во время загрузки Garmin перестал принимать ключ. Вернитесь на шаг «Ключ» и вставьте другой.", stoppedRate: "Garmin просит притормозить. Подождите минуту и начните снова.", stoppedNet: "Пропала связь. Уже сохранённые заметки не тронуты, можно начать снова.", stoppedOther: "Garmin ответил неожиданно. Попробуйте ещё раз, а если повторится, выберите период короче.",
   chooseTitle: "Что показать", chooseIntro: "Предложено только то, что нашлось в ваших данных.", groups: { recovery: "Восстановление", activity: "Движение", training: "Тренировки" },
@@ -47,6 +47,7 @@ export const ru: Locale = {
   labels: {
   sleep_score: "Сон", sleep_duration: "Длительность сна", hrv: "HRV", resting_hr: "Пульс покоя",
   training_readiness: "Готовность", body_battery: "Body Battery", stress: "Стресс", steps: "Шаги", distance_km: "Дистанция",
+  vo2max_run: "VO2 max (бег)", vo2max_bike: "VO2 max (вело)",
   run: "Бег", bike: "Вело", swim: "Плавание", strength: "Силовые",
   latestNight: "последняя ночь", latest: "последний замер", days: " дн.",
   now: "Сейчас", weekVsUsual: "7 дней к моей норме", week: "7 дней", trends: "Динамика",

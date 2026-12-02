@@ -22,7 +22,7 @@ const withSports = (i: number): F => ({
   swim_km: i % 5 === 0 ? 1.5 : 0, swim_min: i % 5 === 0 ? 40 : 0,
   strength_min: i % 6 === 0 ? 50 : 0,
 });
-const all = (n: number): DayRecord[] => rows(n, withSports);
+const all = (n: number): DayRecord[] => rows(n, (i) => ({ ...withSports(i), ...(i % 3 === 0 ? { vo2max_run: 50 + (i % 4) / 2 } : {}), ...(i % 5 === 0 ? { vo2max_bike: 46 + (i % 3) } : {}) }));
 
 const IDS = ["overview", "glance", "sleep", "recovery", "steps", "sport:run", "sport:bike", "sport:swim", "sport:strength", "triathlon", "race", "week", "month", "year"];
 const opts = (template: string, extra: object = {}) => ({ source: SRC, template, races: "2026-12-06", ...extra });
@@ -176,6 +176,47 @@ describe("recovery", () => {
     expect(md).not.toContain("body_battery");
     expect(md).not.toContain("stress");
     expect(md).not.toContain("resting_hr");
+  });
+});
+
+describe("VO2 max", () => {
+  it("is charted for run and bike in recovery, the sport dashboards and the triathlon", () => {
+    const p = buildProfile(all(40));
+    const rec = compose(p, opts("recovery"));
+    expect(rec.log.blocks).toContain("recovery.chart.vo2max");
+    expect(rec.markdown).toContain("field: vo2max_run");
+    expect(rec.markdown).toContain("field: vo2max_bike");
+    // sparse data is drawn as weekly averages, a short history as days
+    expect(rec.markdown).toMatch(/bucket: week[\s\S]*field: vo2max_run/);
+    expect(compose(buildProfile(all(10)), opts("recovery")).markdown).toMatch(/range: 7d\nagg: avg\ntitle: "?VO2/);
+    const run = compose(p, opts("sport:run"));
+    expect(run.log.blocks).toContain("sport.chart.vo2max");
+    expect(run.markdown).toContain("field: vo2max_run");
+    expect(run.markdown).not.toContain("vo2max_bike");
+    expect(compose(p, opts("sport:bike")).markdown).toContain("field: vo2max_bike");
+    expect(compose(p, opts("sport:swim")).log.blocks).not.toContain("sport.chart.vo2max");
+    expect(compose(p, opts("sport:strength")).log.blocks).not.toContain("sport.chart.vo2max");
+    expect(compose(p, opts("triathlon")).log.blocks).toContain("tri.chart.vo2max");
+  });
+  it("is left out where the data has none, and no chart under a week", () => {
+    const p = buildProfile(rows(40, withSports));
+    expect(compose(p, opts("recovery")).markdown).not.toContain("vo2max");
+    expect(compose(p, opts("sport:run")).markdown).not.toContain("vo2max");
+    expect(compose(p, opts("triathlon")).markdown).not.toContain("vo2max");
+    expect(compose(buildProfile(all(5)), opts("recovery")).log.blocks).not.toContain("recovery.chart.vo2max");
+  });
+  it("a bike-only reading charts only the bike", () => {
+    const p = buildProfile(rows(40, (i) => ({ ...withSports(i), vo2max_bike: 47 })));
+    const md = compose(p, opts("recovery")).markdown;
+    expect(md).toContain("field: vo2max_bike");
+    expect(md).not.toContain("vo2max_run");
+  });
+  it("is labelled in every language", () => {
+    for (const l of LANGS) {
+      const md = compose(buildProfile(all(40)), opts("recovery", { lang: l.code })).markdown;
+      expect(md, l.code).not.toContain("title: vo2max");
+      expect(dashyProblems(md)).toEqual([]);
+    }
   });
 });
 

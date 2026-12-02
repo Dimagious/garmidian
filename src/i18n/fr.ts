@@ -16,7 +16,7 @@ export const fr: Locale = {
   errBadTitle: "Clé refusée", errNetTitle: "Pas de connexion à Garmin", errRateTitle: "Garmin demande d'attendre", errEmptyTitle: "Pas encore de clé", errStopTitle: "Chargement interrompu", errNoDataTitle: "Pas encore de données", errNoNoteTitle: "Aucune note ouverte", errRenderTitle: "L'aperçu ne s'est pas affiché",
   errNewKey: "Coller une autre clé", errRetry: "Réessayer",
   loadTitle: "Chargez votre historique", loadIntro: "Nous chargeons votre historique et l'enregistrons sous forme d'une note par jour, pour que les tableaux de bord fonctionnent hors ligne.", loadWait: "Gardez cette fenêtre ouverte jusqu'à la fin du chargement.", period: "Période", days30: "30 jours", days90: "90 jours", days365: "Un an", start: "Charger", starting: "Chargement...", useSaved: "Utiliser ce qui est déjà enregistré", savedInfo: "Jours déjà enregistrés :",
-  progress: { daily: "Pas, fréquence cardiaque, stress", sleep: "Sommeil", hrv: "HRV", activities: "Entraînements" }, partWaiting: "En attente", partDone: "Terminé", partWarn: "Chargé en partie", partStopped: "Interrompu",
+  progress: { daily: "Pas, fréquence cardiaque, stress", sleep: "Sommeil", hrv: "HRV", vo2max: "VO2 max", activities: "Entraînements" }, partWaiting: "En attente", partDone: "Terminé", partWarn: "Chargé en partie", partStopped: "Interrompu",
   loaded: "Jours chargés :", summaryPeriod: "Période", summaryPartial: "Certaines données ne sont pas arrivées. Le tableau de bord utilisera ce que nous avons.", summaryContinue: "Continuer",
   stoppedAuth: "Garmin a cessé d'accepter la clé pendant le chargement. Revenez à l'étape Clé et collez-en une autre.", stoppedRate: "Garmin nous a demandé de ralentir. Attendez une minute et recommencez.", stoppedNet: "La connexion a été coupée. Les notes déjà enregistrées sont intactes, vous pouvez donc recommencer.", stoppedOther: "Garmin a répondu de façon inattendue. Réessayez, et si cela se répète, choisissez une période plus courte.",
   chooseTitle: "Que faut-il afficher", chooseIntro: "Seul ce qui existe dans vos données est proposé.", groups: { recovery: "Récupération", activity: "Mouvement", training: "Entraînement" },
@@ -47,6 +47,7 @@ export const fr: Locale = {
   labels: {
   sleep_score: "Score de sommeil", sleep_duration: "Durée du sommeil", hrv: "HRV", resting_hr: "FC au repos",
   training_readiness: "Disponibilité", body_battery: "Body Battery", stress: "Stress", steps: "Pas", distance_km: "Distance",
+  vo2max_run: "VO2 max (course)", vo2max_bike: "VO2 max (vélo)",
   run: "Course", bike: "Vélo", swim: "Natation", strength: "Musculation",
   latestNight: "nuit dernière", latest: "dernière mesure", days: " j",
   now: "Maintenant", weekVsUsual: "7 jours vs ma norme", week: "7 jours", trends: "Tendances",

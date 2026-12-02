@@ -16,7 +16,7 @@ export const en: Locale = {
   errBadTitle: "Key not accepted", errNetTitle: "No connection to Garmin", errRateTitle: "Garmin asks to wait", errEmptyTitle: "No key yet", errStopTitle: "Loading stopped", errNoDataTitle: "No data yet", errNoNoteTitle: "No open note", errRenderTitle: "Preview did not render",
   errNewKey: "Paste another key", errRetry: "Try again",
   loadTitle: "Load your history", loadIntro: "We load your history and save it as one note per day, so dashboards work offline.", loadWait: "Keep this window open until loading finishes.", period: "Period", days30: "30 days", days90: "90 days", days365: "One year", start: "Load", starting: "Loading...", useSaved: "Use what is already saved", savedInfo: "Days already saved:",
-  progress: { daily: "Steps, heart rate, stress", sleep: "Sleep", hrv: "HRV", activities: "Workouts" }, partWaiting: "Waiting", partDone: "Done", partWarn: "Partly loaded", partStopped: "Stopped",
+  progress: { daily: "Steps, heart rate, stress", sleep: "Sleep", hrv: "HRV", vo2max: "VO2 max", activities: "Workouts" }, partWaiting: "Waiting", partDone: "Done", partWarn: "Partly loaded", partStopped: "Stopped",
   loaded: "Days loaded:", summaryPeriod: "Period", summaryPartial: "Some data did not arrive. The dashboard will use what we have.", summaryContinue: "Continue",
   stoppedAuth: "Garmin stopped accepting the key during loading. Go back to the Key step and paste another one.", stoppedRate: "Garmin asked us to slow down. Wait a minute and start again.", stoppedNet: "The connection dropped. Notes that were already saved are untouched, so you can start again.", stoppedOther: "Garmin answered in a way we did not expect. Try again, and if it repeats, pick a shorter period.",
   chooseTitle: "What to show", chooseIntro: "Only what exists in your data is offered.", groups: { recovery: "Recovery", activity: "Movement", training: "Training" },
@@ -47,6 +47,7 @@ export const en: Locale = {
   labels: {
   sleep_score: "Sleep", sleep_duration: "Sleep duration", hrv: "HRV", resting_hr: "Resting HR",
   training_readiness: "Readiness", body_battery: "Body Battery", stress: "Stress", steps: "Steps", distance_km: "Distance",
+  vo2max_run: "VO2 max (run)", vo2max_bike: "VO2 max (bike)",
   run: "Run", bike: "Bike", swim: "Swim", strength: "Strength",
   latestNight: "last night", latest: "last reading", days: " d",
   now: "Now", weekVsUsual: "7 days vs my usual", week: "7 days", trends: "Trends",

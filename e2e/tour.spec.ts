@@ -115,7 +115,7 @@ test("every error and warning state of the key and load steps", async ({ win, ob
     await win.locator(".garmy-load").click();
     await expect(win.locator(".garmy-part.is-done")).not.toHaveCount(0);
     await expect(win.locator(".garmy-part.is-waiting, .garmy-part.is-loading")).not.toHaveCount(0);
-    await expect(win.locator('.garmy-progress [role="progressbar"]')).toHaveCount(4);
+    await expect(win.locator('.garmy-progress [role="progressbar"]')).toHaveCount(5);
     await shot(win, "s6-load-progress.png");
     await expect(message).toBeVisible({ timeout: 40_000 });
     await obsidian.settle();

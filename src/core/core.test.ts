@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compose, niceUp } from "./compose";
-import { formatDuration, mapActivities, mapDailySummaries, mapHrv, mapSleep, type DayMap } from "./mapping";
+import { formatDuration, mapActivities, mapDailySummaries, mapHrv, mapSleep, mapVo2Max, type DayMap } from "./mapping";
 import { buildProfile } from "./profile";
 import type { DayRecord } from "./types";
 
@@ -29,6 +29,29 @@ describe("mapping", () => {
     mapHrv({ hrvSummaries: [{ calendarDate: "2026-11-01", lastNightAvg: 44 }, { calendarDate: "2026-11-02" }] }, days);
     expect(days.get("2026-11-01")).toEqual({ hrv: 44 });
     expect(days.has("2026-11-02")).toBe(false);
+  });
+  it("maps VO2 max for running and cycling, only on days that have a value", () => {
+    const days: DayMap = new Map();
+    mapVo2Max([
+      { generic: { calendarDate: "2026-11-01", vo2MaxValue: 52, vo2MaxPreciseValue: 52.34 }, cycling: null },
+      { generic: { calendarDate: "2026-11-02", vo2MaxValue: 53, vo2MaxPreciseValue: 52.96 }, cycling: { calendarDate: "2026-11-02", vo2MaxValue: 49, vo2MaxPreciseValue: 48.6 } },
+      { generic: null, cycling: { calendarDate: "2026-11-03", vo2MaxValue: 50 } },
+    ], days);
+    expect(days.get("2026-11-01")).toEqual({ vo2max_run: 52.3 });
+    expect(days.get("2026-11-02")).toEqual({ vo2max_run: 53, vo2max_bike: 48.6 });
+    expect(days.get("2026-11-03")).toEqual({ vo2max_bike: 50 }); // no precise value: the whole number
+  });
+  it("ignores VO2 max entries that are not a reading", () => {
+    const days: DayMap = new Map();
+    mapVo2Max([
+      { generic: { calendarDate: "2026-11-01", vo2MaxValue: 0, vo2MaxPreciseValue: 0 } },
+      { generic: { calendarDate: "2026-11-02", vo2MaxValue: 400 } },
+      { generic: { vo2MaxValue: 50 } },
+      { generic: { calendarDate: "2026-11-04", vo2MaxValue: "52" } },
+      "junk", null,
+    ], days);
+    mapVo2Max({ not: "a list" }, days);
+    expect(days.size).toBe(0);
   });
   it("sums activities per day by sport and ignores multisport and unknown types", () => {
     const days: DayMap = new Map();

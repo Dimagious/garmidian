@@ -21,7 +21,7 @@ import type GarmyPlugin from "../main";
 
 type Step = "key" | "load" | "choose" | "preview";
 const ORDER: Step[] = ["key", "load", "choose", "preview"];
-const PARTS: Progress["step"][] = ["daily", "sleep", "hrv", "activities"];
+const PARTS: Progress["step"][] = ["daily", "sleep", "hrv", "vo2max", "activities"];
 const GROUP_ICONS: Record<string, string> = { recovery: "heart-pulse", activity: "footprints", training: "dumbbell" };
 
 interface Choices { groups: Set<string>; sports: Set<string>; races: string; lang: Lang; template: string }

@@ -16,7 +16,7 @@ export const pt: Locale = {
   errBadTitle: "Chave não aceita", errNetTitle: "Sem conexão com o Garmin", errRateTitle: "O Garmin pede para aguardar", errEmptyTitle: "Ainda não há chave", errStopTitle: "Carregamento interrompido", errNoDataTitle: "Ainda não há dados", errNoNoteTitle: "Nenhuma nota aberta", errRenderTitle: "A prévia não foi exibida",
   errNewKey: "Colar outra chave", errRetry: "Tentar de novo",
   loadTitle: "Carregue o seu histórico", loadIntro: "Carregamos o seu histórico e o salvamos em uma nota por dia, para que os painéis funcionem offline.", loadWait: "Mantenha esta janela aberta até o carregamento terminar.", period: "Período", days30: "30 dias", days90: "90 dias", days365: "Um ano", start: "Carregar", starting: "Carregando...", useSaved: "Usar o que já está salvo", savedInfo: "Dias já salvos:",
-  progress: { daily: "Passos, frequência cardíaca, estresse", sleep: "Sono", hrv: "HRV", activities: "Treinos" }, partWaiting: "Aguardando", partDone: "Concluído", partWarn: "Carregado em parte", partStopped: "Interrompido",
+  progress: { daily: "Passos, frequência cardíaca, estresse", sleep: "Sono", hrv: "HRV", vo2max: "VO2 máx.", activities: "Treinos" }, partWaiting: "Aguardando", partDone: "Concluído", partWarn: "Carregado em parte", partStopped: "Interrompido",
   loaded: "Dias carregados:", summaryPeriod: "Período", summaryPartial: "Alguns dados não chegaram. O painel usará o que temos.", summaryContinue: "Continuar",
   stoppedAuth: "O Garmin deixou de aceitar a chave durante o carregamento. Volte à etapa Chave e cole outra.", stoppedRate: "O Garmin pediu para reduzir o ritmo. Aguarde um minuto e comece de novo.", stoppedNet: "A conexão caiu. As notas já salvas não foram alteradas, então você pode começar de novo.", stoppedOther: "O Garmin respondeu de um jeito inesperado. Tente de novo e, se repetir, escolha um período menor.",
   chooseTitle: "O que mostrar", chooseIntro: "Só aparece o que existe nos seus dados.", groups: { recovery: "Recuperação", activity: "Movimento", training: "Treino" },
@@ -47,6 +47,7 @@ export const pt: Locale = {
   labels: {
   sleep_score: "Sono", sleep_duration: "Duração do sono", hrv: "HRV", resting_hr: "FC em repouso",
   training_readiness: "Prontidão", body_battery: "Body Battery", stress: "Estresse", steps: "Passos", distance_km: "Distância",
+  vo2max_run: "VO2 máx. (corrida)", vo2max_bike: "VO2 máx. (bicicleta)",
   run: "Corrida", bike: "Bicicleta", swim: "Natação", strength: "Força",
   latestNight: "última noite", latest: "última medição", days: " d",
   now: "Agora", weekVsUsual: "7 dias vs. o normal", week: "7 dias", trends: "Tendências",

@@ -17,6 +17,8 @@ export const METRICS: Record<string, MetricDef> = {
   body_battery:       { icon: "⚡", color: "cyan",   better: "up",   group: "recovery", unit: "" },
   training_readiness: { icon: "🔋", color: "blue",   better: "up",   group: "recovery", unit: "" },
   stress:             { icon: "😰", color: "orange", better: "down", group: "recovery", unit: "" },
+  vo2max_run:         { icon: "🫁", color: "green",  better: "up",   group: "activity", unit: "" },
+  vo2max_bike:        { icon: "🫁", color: "blue",   better: "up",   group: "activity", unit: "" },
   steps:              { icon: "🚶", color: "blue",   better: "up",   group: "activity", unit: "" },
   distance_km:        { icon: "📏", color: "cyan",   better: "up",   group: "activity", unit: "km" },
 };

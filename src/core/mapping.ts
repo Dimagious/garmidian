@@ -71,6 +71,32 @@ export function mapHrv(json: Json, days: DayMap): void {
   }
 }
 
+const VO2_MAX = 100; // far above Garmin's scale, so anything over it is not a reading
+
+/** One entry's reading: the precise value when there is one, else the whole-number one. Zero and nonsense are no reading. */
+function vo2Value(entry: Record<string, Json> | null): number | null {
+  const v = num(entry?.vo2MaxPreciseValue) ?? num(entry?.vo2MaxValue);
+  return v !== null && v > 0 && v <= VO2_MAX ? Math.round(v * 10) / 10 : null;
+}
+
+/**
+ * /metrics-service/metrics/maxmet/daily/{from}/{to} -> vo2max_run (`generic`) and vo2max_bike (`cycling`).
+ * Garmin lists only the days it recomputed, and a day without cycling has `cycling: null`, so a field is written
+ * only where a value exists. The precise value (one decimal) is used: the whole-number one makes a line chart a staircase.
+ */
+export function mapVo2Max(json: Json, days: DayMap): void {
+  for (const item of arr(json)) {
+    const r = rec(item);
+    if (!r) continue;
+    for (const [key, field] of [["generic", "vo2max_run"], ["cycling", "vo2max_bike"]] as const) {
+      const entry = rec(r[key]);
+      const date = str(entry?.calendarDate) ?? str(r.calendarDate);
+      const v = vo2Value(entry);
+      if (date && v !== null) slot(days, date)[field] = v;
+    }
+  }
+}
+
 const SPORT_OF: Record<string, string> = {
   running: "run", trail_running: "run", treadmill_running: "run", track_running: "run", virtual_run: "run", street_running: "run",
   cycling: "bike", road_biking: "bike", indoor_cycling: "bike", mountain_biking: "bike", gravel_cycling: "bike", virtual_ride: "bike", e_bike_fitness: "bike",

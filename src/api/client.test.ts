@@ -80,7 +80,7 @@ describe("GarminClient", () => {
       const res = await new GarminClient(f.http, "k", Date.now, noSleep).backfill("2026-10-20", "2026-11-05", (p) => seen.push(p.step));
       expect(res.records).toEqual([{ date: "2026-11-01", fields: { steps: 100, sleep_score: 90, sleep_duration: "1h 0min", hrv: 50 } }]);
       expect(res.warnings).toEqual([]);
-      expect(new Set(seen)).toEqual(new Set(["daily", "sleep", "hrv", "activities"]));
+      expect(new Set(seen)).toEqual(new Set(["daily", "sleep", "hrv", "vo2max", "activities"]));
     });
     it("a year of sleep is 12 requests of at most 31 days", async () => {
       const f = fake((r) => base(r) ?? route(r));
@@ -111,6 +111,50 @@ describe("GarminClient", () => {
       const f = fake((r) => base(r) ?? (r.url.includes("activities/search") ? (r.url.includes("start=0") ? ok(page) : ok([run(15)])) : route(r)));
       const res = await new GarminClient(f.http, "k", Date.now, noSleep).backfill("2026-10-20", "2026-11-05");
       expect(res.records.find((r) => r.date === "2026-11-01")?.fields.run_min).toBe(45);
+    });
+    it("writes VO2 max from the maxmet endpoint, one call per year", async () => {
+      const vo2 = { generic: { calendarDate: "2026-11-01", vo2MaxValue: 52, vo2MaxPreciseValue: 51.8 }, cycling: null };
+      const f = fake((r) => base(r) ?? (r.url.includes("/metrics-service/metrics/maxmet/daily/") ? ok([vo2]) : route(r)));
+      const res = await new GarminClient(f.http, "k", Date.now, noSleep).backfill("2024-11-06", "2026-11-05");
+      const calls = f.calls.filter((r) => r.url.includes("maxmet"));
+      expect(calls.map((r) => r.url.replace("https://personal.connectapi.garmin.com", ""))).toEqual([
+        "/metrics-service/metrics/maxmet/daily/2024-11-06/2025-11-05",
+        "/metrics-service/metrics/maxmet/daily/2025-11-06/2026-11-05",
+      ]);
+      expect(res.records.find((r) => r.date === "2026-11-01")?.fields.vo2max_run).toBe(51.8);
+      expect(res.warnings).toEqual([]);
+    });
+    it("a closed VO2 max endpoint (404) is no warning and the rest survives", async () => {
+      const f = fake((r) => base(r) ?? route(r)); // route answers 404 for maxmet
+      const res = await new GarminClient(f.http, "k", Date.now, noSleep).backfill("2026-10-20", "2026-11-05");
+      expect(f.calls.some((r) => r.url.includes("maxmet"))).toBe(true);
+      expect(res.warnings).toEqual([]);
+      expect(res.records[0]?.fields).not.toHaveProperty("vo2max_run");
+    });
+    it("an empty answer from VO2 max (200 with no body, or 204) is closed, not a warning", async () => {
+      for (const answer of [{ status: 200, text: "" }, { status: 200, text: "  \n" }, { status: 204, text: "" }]) {
+        const f = fake((r) => base(r) ?? (r.url.includes("maxmet") ? answer : route(r)));
+        const res = await new GarminClient(f.http, "k", Date.now, noSleep).backfill("2026-10-20", "2026-11-05");
+        expect(res.warnings).toEqual([]);
+        expect(res.records[0]?.fields.steps).toBe(100);
+      }
+    });
+    it("text that is not JSON from VO2 max is still a warning, and an empty body elsewhere stays a parse error", async () => {
+      const f = fake((r) => base(r) ?? (r.url.includes("maxmet") ? { status: 200, text: "<html>" } : route(r)));
+      const res = await new GarminClient(f.http, "k", Date.now, noSleep).backfill("2026-10-20", "2026-11-05");
+      expect(res.warnings.length).toBe(1);
+      const g = fake((r) => base(r) ?? { status: 200, text: "" });
+      await expect(new GarminClient(g.http, "k", Date.now, noSleep).getJson("/x")).rejects.toMatchObject({ kind: "parse" });
+    });
+    it("a 404 from VO2 max alone does not hide an outage", async () => {
+      const f = fake((r) => base(r) ?? (r.url.includes("maxmet") ? { status: 404, text: "" } : { status: 500, text: "" }));
+      await expect(new GarminClient(f.http, "k", Date.now, noSleep).backfill("2026-10-20", "2026-11-05")).rejects.toMatchObject({ kind: "http" });
+    });
+    it("another VO2 max failure is a warning", async () => {
+      const f = fake((r) => base(r) ?? (r.url.includes("maxmet") ? { status: 500, text: "" } : route(r)));
+      const res = await new GarminClient(f.http, "k", Date.now, noSleep).backfill("2026-10-20", "2026-11-05");
+      expect(res.warnings.length).toBe(1);
+      expect(res.warnings[0]).toMatch(/^vo2max /);
     });
     it("a failing optional part becomes a warning, the rest survives", async () => {
       const f = fake((r) => base(r) ?? (r.url.includes("hrv") ? { status: 500, text: "" } : route(r)));

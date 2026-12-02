@@ -81,6 +81,9 @@ export function recovery(c: Ctx): void {
     for (const f of ["hrv", "resting_hr"]) if (has(p, f)) one(f);
     const both = c.avail(["body_battery", "stress"]);
     if (both.length) add("recovery.chart.energy", fence("dashy-chart", ["source: " + src, `range: ${R}d`, "agg: avg", "title: " + q(both.map(lbl).join(" / ")), series(both.map((f) => ({ field: f, label: lbl(f), color: c.colorOf(f) })))]));
+    const fit = c.avail(["vo2max_run", "vo2max_bike"]);
+    // VO2 max is recomputed on about a third of the days, so a month or more is drawn as weekly averages
+    if (fit.length) add("recovery.chart.vo2max", fence("dashy-chart", ["source: " + src, ...c.trainingWindow(), "agg: avg", "title: " + q(fit.map(lbl).join(" / ")), series(fit.map((f) => ({ field: f, label: lbl(f), color: c.colorOf(f) })))]));
   } else c.skip("recovery.charts", `span ${p.span} < 7`);
 
   if (p.span >= 30 && has(p, "hrv")) add("recovery.heatmap.hrv", fence("heatmap", ["source: " + src, "field: hrv", "color: green", "range: 365d", "title: " + q(lbl("hrv"))]));

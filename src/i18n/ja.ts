@@ -16,7 +16,7 @@ export const ja: Locale = {
   errBadTitle: "キーが受け付けられません", errNetTitle: "Garminに接続できません", errRateTitle: "Garminから待つよう求められました", errEmptyTitle: "キーがありません", errStopTitle: "読み込みが停止しました", errNoDataTitle: "データがありません", errNoNoteTitle: "開いているノートがありません", errRenderTitle: "プレビューを表示できませんでした",
   errNewKey: "別のキーを貼り付ける", errRetry: "もう一度試す",
   loadTitle: "履歴を読み込む", loadIntro: "履歴を読み込み、1日1ノートとして保存します。ダッシュボードはオフラインでも動作します。", loadWait: "読み込みが終わるまで、このウィンドウを開いたままにしてください。", period: "期間", days30: "30日", days90: "90日", days365: "1年", start: "読み込む", starting: "読み込み中...", useSaved: "保存済みのデータを使う", savedInfo: "保存済みの日数：",
-  progress: { daily: "歩数、心拍数、ストレス", sleep: "睡眠", hrv: "HRV", activities: "ワークアウト" }, partWaiting: "待機中", partDone: "完了", partWarn: "一部のみ読み込み", partStopped: "停止",
+  progress: { daily: "歩数、心拍数、ストレス", sleep: "睡眠", hrv: "HRV", vo2max: "VO2max", activities: "ワークアウト" }, partWaiting: "待機中", partDone: "完了", partWarn: "一部のみ読み込み", partStopped: "停止",
   loaded: "読み込んだ日数：", summaryPeriod: "期間", summaryPartial: "一部のデータが届きませんでした。ダッシュボードは取得できたデータで作成します。", summaryContinue: "続ける",
   stoppedAuth: "読み込み中にGarminがキーを受け付けなくなりました。キーのステップに戻り、別のキーを貼り付けてください。", stoppedRate: "Garminから速度を落とすよう求められました。1分ほど待ってから、もう一度開始してください。", stoppedNet: "接続が切れました。すでに保存されたノートは変更されていないので、もう一度開始できます。", stoppedOther: "Garminから想定外の応答がありました。もう一度お試しください。繰り返す場合は、期間を短くしてください。",
   chooseTitle: "表示する内容", chooseIntro: "データにあるものだけが表示されます。", groups: { recovery: "回復", activity: "活動", training: "トレーニング" },
@@ -47,6 +47,7 @@ export const ja: Locale = {
   labels: {
   sleep_score: "睡眠スコア", sleep_duration: "睡眠時間", hrv: "HRV", resting_hr: "安静時心拍数",
   training_readiness: "トレーニングレディネス", body_battery: "Body Battery", stress: "ストレス", steps: "歩数", distance_km: "距離",
+  vo2max_run: "VO2max（ラン）", vo2max_bike: "VO2max（バイク）",
   run: "ラン", bike: "バイク", swim: "スイム", strength: "筋トレ",
   latestNight: "昨夜", latest: "最新の値", days: "日",
   now: "現在", weekVsUsual: "7日間と普段の比較", week: "7日間", trends: "トレンド",
