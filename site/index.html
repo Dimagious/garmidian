@@ -112,7 +112,7 @@
         <h2>How it works: key, load, choose, preview</h2>
         <ol class="steps">
           <li><b>Key.</b> In Garmin Connect open Settings, then Personal API Key. Accept the terms, create a key and pick how long it lives. Garmin shows it once. Copy it and paste it into the wizard. Garmy checks it with Garmin before moving on.</li>
-          <li><b>Load.</b> Pick 30 days, 90 days or one year. Garmy reads steps, heart rate and stress, sleep, HRV and workouts, about 17 requests for a year, and saves one note per day in <code>Garmy/data</code>. Keep the window open until it finishes.</li>
+          <li><b>Load.</b> Pick 30 days, 90 days or one year. Garmy reads steps, heart rate and stress, sleep with blood oxygen and respiration, HRV, VO2 max and workouts, about 18 requests for a year, and saves one note per day in <code>Garmy/data</code>. Keep the window open until it finishes.</li>
           <li><b>Choose.</b> Pick a kind of dashboard from the library. Cards your data cannot fill yet are greyed out and say what they wait for. Options hold an optional races folder and the language of the labels.</li>
           <li><b>Preview.</b> The wizard draws the dashboard on your own numbers. <b>Create a note</b> or <b>Insert into the current note</b>.</li>
         </ol>
@@ -354,7 +354,7 @@ garmy: "1|Garmy/data|recovery,activity,training||en||"
         </details>
         <details class="callout">
           <summary class="callout-title"><svg><use href="#i-help"/></svg>The key stopped working. What now?<svg class="chev"><use href="#i-right"/></svg></summary>
-          <p>A key works for the lifetime you chose when you created it. When Garmin rejects it, Garmy says so once and settings show <b>Replace key</b>. Create a new key in Garmin Connect and paste it in the wizard.</p>
+          <p>A key works for the lifetime you chose when you created it. When Garmin rejects it, Garmy says so once and settings show <b>Replace key</b>. If automatic sync has not succeeded for more than two days, the key row in settings says so too. Create a new key in Garmin Connect and paste it in the wizard.</p>
         </details>
         <details class="callout">
           <summary class="callout-title"><svg><use href="#i-help"/></svg>Does it work on my phone?<svg class="chev"><use href="#i-right"/></svg></summary>

@@ -39,7 +39,7 @@ From the Garmin key to a finished dashboard, on my own data. [Watch on YouTube](
   <img alt="Recovery cards in an Obsidian note: sleep score, sleep duration, HRV, Body Battery, resting heart rate and stress" src="https://raw.githubusercontent.com/Dimagious/garmidian/HEAD/docs/screens/dashboard-1-light.png">
 </picture>
 
-**A year of history takes seconds.** Garmy reads Garmin's official Personal API in about 17 requests, saves one plain note per day, and from then on your dashboards work offline.
+**A year of history takes seconds.** Garmy reads Garmin's official Personal API in about 18 requests, saves one plain note per day, and from then on your dashboards work offline.
 
 <p>
   <picture>

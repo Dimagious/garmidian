@@ -91,7 +91,7 @@
         </ul>
 
         <h2 id="reads" data-short="What Garmy reads with it">What Garmy reads with it</h2>
-        <p>Garmy exchanges the key for a token that is valid for 24 hours, then calls four Garmin services. A year of history takes about 17 requests.</p>
+        <p>Garmy exchanges the key for a token that is valid for 24 hours, then calls five Garmin services. A year of history takes about 18 requests.</p>
         <div class="table-wrap">
           <table class="cmp">
             <thead><tr><th>Service</th><th class="us">What Garmy takes</th><th>Written as</th></tr></thead>
@@ -114,7 +114,7 @@
         </ul>
 
         <h2 id="lifetime" data-short="How long it lasts">How long it lasts</h2>
-        <p>You choose the lifetime when you create the key. When Garmin rejects the key, Garmy says so once and settings show <b>Replace key</b>. Create a new key in Garmin Connect and paste it in the wizard. The 24 hour token cannot be refreshed, so Garmy asks for a new one after 23 hours.</p>
+        <p>You choose the lifetime when you create the key. When Garmin rejects the key, Garmy says so once and settings show <b>Replace key</b>. If automatic sync has not succeeded for more than two days, the key row in settings says so too. Create a new key in Garmin Connect and paste it in the wizard. The 24 hour token cannot be refreshed, so Garmy asks for a new one after 23 hours.</p>
 
         <h2 id="kept" data-short="Where the key is kept">Where the key is kept</h2>
         <p>It is kept in Obsidian's secure storage. It is never written to a note, to <code>data.json</code> or to a log, and error messages never contain it. <b>Forget key</b> in Garmy's settings removes it. The details are in <a href="https://github.com/Dimagious/garmidian/blob/main/SECURITY.md">SECURITY.md</a>.</p>
