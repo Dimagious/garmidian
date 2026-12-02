@@ -62,9 +62,9 @@ export async function openWizard(win: Page): Promise<void> {
 /**
  * Replaces the plugin's transport with a fake Garmin that serves `days` days of synthetic data:
  * steps, resting HR, stress, sleep, HRV and a run every third day. No swimming, cycling or readiness,
- * so the wizard must not offer them. `mode` picks a failure instead: 401, offline or 429.
+ * so the wizard must not offer them. `mode` picks a failure instead: 401, 404 on the token call only (an expired key), offline or 429.
  */
-export type GarminMode = "ok" | "401" | "offline" | "429";
+export type GarminMode = "ok" | "401" | "token404" | "offline" | "429";
 
 export function fakeGarmin(obsidian: ObsidianHelpers, days: number, mode: GarminMode = "ok", delayMs = 0): Promise<FakeHandle> {
     // The factory runs in the page: it cannot see anything of this file, so everything comes through `arg`.
@@ -85,6 +85,7 @@ export function fakeGarmin(obsidian: ObsidianHelpers, days: number, mode: Garmin
             const respond = (req: { url: string; method: string }): Promise<{ status: number; text: string }> => {
                 if (arg.mode === "offline") return Promise.reject(new Error("offline"));
                 if (arg.mode === "401") return Promise.resolve({ status: 401, text: "" });
+                if (arg.mode === "token404" && req.method === "POST") return Promise.resolve({ status: 404, text: "" });
                 if (arg.mode === "429") return Promise.resolve({ status: 429, text: "" });
                 const json = (v: unknown): Promise<{ status: number; text: string }> => Promise.resolve({ status: 200, text: JSON.stringify(v) });
                 if (req.method === "POST") return Promise.resolve({ status: 200, text: "jwt" });

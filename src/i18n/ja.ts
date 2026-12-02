@@ -39,6 +39,7 @@ export const ja: Locale = {
   setUnitsName: "距離の単位", setUnitsDesc: "キロメートル、またはランとバイクはマイル、スイムはヤード。ダッシュボードを再構築すると新しい単位で描き直されます。", unitsMetric: "キロメートル", unitsImperial: "マイルとヤード", noticeUnitsChanged: "Garmy: 単位を変更しました。ダッシュボードを再構築して反映してください。",
   setSyncNowName: "今すぐ同期", setSyncNowDesc: "直近の日数をGarminから読み込みます。", setSyncNow: "同期", setLastSyncAt: "最終同期",
   setKeyRejected: (d) => `${d}にGarminがキーを拒否しました。期限が切れている可能性があります。新しいキーを作成してください。`, setReplaceKey: "キーを置き換える",
+  setStale: (n) => `${n}日間、同期に成功していません。キーを確認して今すぐ同期してください。`,
   noticeSynced: (n) => `Garmy：${n}日分を同期しました`, noticeNoKey: "Garmy：キーがありません。先にウィザードを実行してください。", noticeOffline: "Garmy：Garminに接続できません。後でもう一度試します。", noticeRate: "Garmy：Garminから待つよう求められました。後でもう一度試します。", noticeFailed: "Garmy：同期に失敗しました。詳細は開発者コンソールにあります。",
   noticeKeyRejected: "Garmy：Garminがキーを拒否しました。期限が切れている可能性があります。新しいキーを作成して、ウィザードに貼り付けてください。", noticeReplaceKey: "キーを置き換える",
   useNotesTitle: "ノートにすでにGarminの数値がありますか？", useNotesHint: "Garmin Health Syncやスクリプトが書き込んでいる場合、Garmyはそのノートからダッシュボードを作成できます。キーは不要です。", findNotes: "該当するノートを探す", notesNone: "Garminの数値を含むノートが見つかりません。ノートには、名前に日付（2026-11-06）と、steps や sleep_score など2つ以上の指標が必要です。", notesFound: "見つかったフォルダ：", notesFolder: (f, n) => `${f || "Vault直下"}：${n}`,

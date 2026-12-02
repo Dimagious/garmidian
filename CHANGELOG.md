@@ -10,11 +10,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- An expired key made Garmin's token service answer HTTP 404, which Garmy showed as a plain HTTP error: no "key rejected" notice, no Replace key button, and the day notes silently stopped updating. A 404 from the token service now counts as a rejected key. A 404 on a data path is unchanged.
 - In Japanese the name of the current step in the wizard's step row broke between its letters on a phone-width screen. Step names now stay on one line.
 
 ### Added
 
 - VO2 max: running and cycling VO2 max are saved as `vo2max_run` and `vo2max_bike` on the days Garmin has a value (one request per year of history; where Garmin does not offer it, nothing changes and no warning shows). A line chart of it, drawn as weekly averages once there is a month of history, because Garmin recomputes it on only about a third of the days, is added to the recovery, run, bike and triathlon dashboards. Automatic sync only covers recent days, so to fill in your past VO2 max load your history again in the wizard; older notes only gain the new fields.
+- The key row in settings warns when the last successful sync is more than two days old and automatic sync is on, so a silent stop is noticed.
 - `e2e/tour.spec.ts` walks the wizard in Obsidian's mobile interface at 390 px in German, French, Russian, Spanish, Portuguese and Japanese and checks for sideways scroll and touch targets under 44 px (`TOUR=1`).
 
 ### Changed

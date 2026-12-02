@@ -1,5 +1,6 @@
 import { Notice, PluginSettingTab, setIcon, type App, type SettingDefinitionItem } from "obsidian";
 import { LANGS, SYNC_UI, UI } from "../i18n";
+import { daysBetween, localDate } from "../core/dates";
 import type GarmyPlugin from "../main";
 
 type FolderKey = "dataFolder" | "notesFolder";
@@ -29,6 +30,8 @@ export class GarmySettingTab extends PluginSettingTab {
             setIcon(line.createSpan({ cls: "garmy-keystatus-icon", attr: { "aria-hidden": "true" } }), rejected ? "circle-alert" : hasKey ? "shield-check" : "key-round");
             line.createSpan({ text: rejected ? sync.setKeyRejected(this.plugin.settings.keyProblem) : hasKey ? ui.setKeySaved : ui.setKeyNone });
             setting.descEl.createDiv({ cls: "garmy-keystatus-sub", text: `${sync.setLastSyncAt}: ${this.plugin.settings.lastSync || ui.setNever}` });
+            const gap = this.plugin.settings.lastSync ? daysBetween(this.plugin.settings.lastSync, localDate(Date.now())) : 0;
+            if (hasKey && !rejected && this.plugin.settings.syncHours > 0 && gap > 2) setting.descEl.createDiv({ cls: "garmy-keystatus-sub is-stale", text: sync.setStale(gap) });
             if (rejected) setting.addButton((b) => b.setButtonText(sync.setReplaceKey).setCta().onClick(() => this.plugin.openWizard()));
             if (hasKey) {
               setting.addButton((b) => b.setButtonText(ui.setForget).setDestructive().onClick(() => {
