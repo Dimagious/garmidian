@@ -44,9 +44,11 @@ updates:
       # TypeScript 7 yet and the whole group failed `npm ci` on it. Revisit when a kit release allows it.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
-      # Obsidian runs on its own Electron; ours only drives it for the e2e suite and moves with Dashy's.
+      # Obsidian runs on its own Electron; ours only drives it for the e2e suite. Some patch releases break
+      # Obsidian's start (44.11.6, 45.5.0: see the kit's docs/e2e.md), so it stays on the version the e2e
+      # suite last passed with and moves by hand, together with an e2e run.
       - dependency-name: "electron"
-        update-types: ["version-update:semver-major"]
+        versions: [">44.11.3"]
       # Pinned to an exact version: the package ships a new major every few weeks and a major can change
       # what a UI test sees. Bump it by hand, together with a test run.
       - dependency-name: "obsidian-test-mocks"
